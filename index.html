@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TA DESK</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f5f7fb;--card:#fff;--ink:#101828;--mut:#667085;--line:#e8ecf3;--pri:#4f46e5;--pri2:#eef2ff;--ok:#067647;--warn:#b54708;--bad:#b42318;--sh:0 1px 2px #1018280a,0 4px 16px #1018280d}
 *{box-sizing:border-box}
@@ -150,13 +151,82 @@ aside,.bar,.chips,.scope,header div{display:none!important}.grid{display:block}.
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 @keyframes grow{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.gm *{animation:none!important;transition:none!important}}
+/* ---- modern theme (screen only) ---- */
+@media screen{
+:root{--bg:#f4f7fb;--card:#fff;--ink:#0f1b2d;--mut:#5d6b82;--line:#e3e9f2;--pri:#1d4ed8;--pri2:#e7eefd;--teal:#0d9488;--grad:linear-gradient(120deg,#1d4ed8,#0d9488);--sh:0 1px 2px #0f1b2d0a,0 10px 30px #0f1b2d0d}
+body{font-family:Manrope,"Segoe UI",sans-serif;background:radial-gradient(900px 500px at 100% 0,#0d948817,transparent),radial-gradient(800px 500px at 0 100%,#1d4ed814,transparent),var(--bg);background-attachment:fixed}
+aside{background:linear-gradient(180deg,#0b1730,#0c2a3f);color:#b9c8de;overflow:auto}
+.brand i{background:linear-gradient(135deg,#3b82f6,#14b8a6);box-shadow:0 6px 18px #14b8a655}
+nav button{position:relative;transition:background .2s,transform .2s,color .2s}
+nav button:hover{background:#ffffff12;color:#fff;transform:translateX(4px)}
+nav button.on{background:var(--grad);color:#fff;box-shadow:0 8px 20px #0d948850}
+header{position:sticky;top:0;z-index:9;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);padding-bottom:12px}
+header h1{font-weight:800;font-size:26px}
+button,select,input,details.dd summary{border-radius:12px;transition:border-color .2s,box-shadow .2s,transform .15s}
+button:not(:disabled):hover{border-color:var(--teal);box-shadow:0 4px 14px #0f1b2d1a}button:not(:disabled):active{transform:scale(.97)}
+button.pri,.chips button.on{background:var(--grad);border-color:transparent;color:#fff}
+.kpi,.card,.report{border-radius:20px}.card{padding:20px 22px}
+.kpi{padding:18px;background:linear-gradient(150deg,color-mix(in srgb,var(--c,var(--pri)) 11%,var(--card)),var(--card) 70%);transition:transform .25s,box-shadow .25s}
+.kpi::before{left:auto;right:-26px;top:-26px;bottom:auto;width:76px;height:76px;border-radius:50%;opacity:.14}
+.kpi:hover{transform:translateY(-5px);box-shadow:0 18px 36px color-mix(in srgb,var(--c,var(--pri)) 24%,transparent)}
+.kpi b{font-size:28px;font-weight:800}
+.wrap{border-radius:14px;background:var(--card)}
+th{text-transform:none;letter-spacing:0;font-size:12px}th,td{padding:11px 14px}tbody tr{transition:background .15s}
+.hb div{height:12px}.hb i{height:12px;background:var(--grad)}
+.hub button{border-top-width:1px;border-radius:20px}.hub button:hover{transform:translateY(-4px)}
+dialog[open]{animation:rise .35s ease-out}#msg{border-radius:30px}
+.enter>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) backwards}.enter>:nth-child(2){animation-delay:.08s}.enter>:nth-child(3){animation-delay:.16s}.enter>:nth-child(n+4){animation-delay:.24s}
+.enter .hb i{transform-origin:left;animation:grow 1s .25s cubic-bezier(.2,.8,.2,1) backwards}
+.enter .cb i{transform-origin:bottom;animation:up .9s .25s cubic-bezier(.2,.8,.2,1) backwards}
+.enter .ring{animation:spinin .9s cubic-bezier(.2,.8,.2,1) backwards}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1220;--card:#131d30;--ink:#e8eefa;--mut:#9aa9c2;--line:#26334d;--pri:#7aa2ff;--pri2:#1c2c4d;--ok:#6ee7a8;--warn:#fbbf6b;--bad:#ff9b92}
+[data-theme=dark] :is(.menu,.ring div,.report,.chips,.pill,details.dd summary,th,tfoot td,.hb div,.tag,tbody tr:nth-child(even),.gm .you){background:var(--card);color:var(--ink)}
+[data-theme=dark] :is(th,tfoot td,.hb div,.tag,.gm .you,.chips){background:#1a2740}
+[data-theme=dark] .box{background:linear-gradient(var(--card),var(--card)) padding-box,var(--g) border-box}
+}
+@keyframes up{from{transform:scaleY(0)}}
+@keyframes spinin{from{transform:rotate(-180deg) scale(.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media screen and (max-width:820px){nav{flex-wrap:nowrap;overflow-x:auto}nav button{white-space:nowrap;flex:none}header{position:static}}
+/* ---- Groq look: orange, fast ---- */
+.gm.groq,.gm .reply.groq{--g:linear-gradient(100deg,#f55036,#ff8a3d,#ffc04d,#ff8a3d,#f55036)}
+.gm .reply:not(.groq){--g:linear-gradient(100deg,#4285f4,#9b72cb,#d96570,#9b72cb,#4285f4)}
+.gm.groq .hello .spark,.gm .reply.groq .spark{-webkit-clip-path:path('M17 0L4 16H12L10 28L24 11H15Z');clip-path:path('M17 0L4 16H12L10 28L24 11H15Z');animation:flow 2s linear infinite}
+.gm .reply.groq.wait .spark{animation:flow .6s linear infinite,zap .5s ease-in-out infinite alternate}
+.gm .reply.groq .think b{height:4px;background:linear-gradient(90deg,transparent 30%,#f55036,#ffc04d,transparent 70%);background-size:200% 100%;animation:flow .7s linear infinite}
+.gm .reply.groq .think b:nth-of-type(2){animation-duration:.5s;width:80%}
+.gm.groq .box button{background:linear-gradient(135deg,#f55036,#ff8a3d)}
+.gm.groq .box:focus-within{box-shadow:0 6px 30px #f5503659}
+.gm.groq .sugs button:hover{border-color:#f55036;box-shadow:0 8px 22px #f5503633;transform:translateX(5px)}
+.gm.groq .pop{animation:dash .25s ease-out both}
+@keyframes zap{to{transform:scale(1.25) skewX(-10deg)}}
+@keyframes dash{from{opacity:0;transform:translateX(-24px) skewX(-6deg)}}
+@media(prefers-reduced-motion:reduce){.gm,.gm *{animation:none!important}}
+.trend{display:flex;gap:14px;overflow-x:auto;align-items:flex-end;padding-bottom:4px}.trend>div{flex:1 0 56px;text-align:center}
+.trend p{display:flex;gap:4px;justify-content:center;align-items:flex-end;height:120px;margin:0;border-bottom:1px solid var(--line)}
+.trend i{width:16px;border-radius:6px 6px 0 0;transform-origin:bottom;animation:up .8s ease-out backwards}.trend span{font-size:11px;color:var(--mut)}
+nav .grp b{margin-left:auto;font-size:18px;line-height:1;transition:transform .2s}nav .grp[aria-expanded=true] b{transform:rotate(90deg)}
+nav .grp.has{color:#fff;font-weight:700}
+.sub{display:flex;flex-direction:column;gap:2px;margin-left:18px;padding-left:8px;border-left:1px solid #ffffff24}.sub button{font-size:13px;padding:8px 10px}
+.sub.opening{animation:rise .3s ease-out}
+@media(max-width:820px){.sub{flex-direction:row;margin:0;padding:0 0 0 6px}}
+/* Summary sheet keeps its original style, also in dark mode */
+@media screen{
+#app .report{--card:#fff;--ink:#101828;--mut:#667085;--line:#e8ecf3;--pri:#4f46e5;--pri2:#eef2ff;--sh:0 1px 2px #1018280a,0 4px 16px #1018280d;--ok:#067647;--warn:#b54708;--bad:#b42318;color-scheme:light;background:#fff;color:var(--ink);border-radius:16px;font-family:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,Roboto,sans-serif;animation:none}
+#app .report :is(h2,h3,h4,b){font-family:inherit}
+#app .report th{background:#f8f9fd;color:var(--mut)}
+#app .report td{background:transparent;color:var(--ink)}
+#app .report tbody tr{background:transparent}
+#app .report tfoot td{background:#f8f9fd}
+#app .report tr.sub td{background:var(--pri2)}
+}
 </style>
 </head>
 <body>
 <div class="shell">
 <aside><div class="brand"><i>TA</i>PRISTINE<br>TA DESK</div><nav id="nav"></nav></aside>
 <div class="content">
-<header><h1 id="title">TA DESK</h1><div><span id="sync"></span><button id="reload">Refresh</button></div></header>
+<header><h1 id="title">TA DESK</h1><div><span id="sync"></span><button id="theme" type="button">Dark mode</button> <button id="reload">Refresh</button></div></header>
 <main id="app"></main>
 </div></div>
 <dialog id="dlg"></dialog>
@@ -326,6 +396,8 @@ const F = { q:'', team:'', status:'' };
 let SEL = { g:[], d:[], t:[], p:[], off:[], vw:['c','d'], notice:false }, DD = '', REUP = '', CROSS = false;
 try{ SEL = { ...SEL, ...JSON.parse(localStorage.getItem('taSel')) }; }catch(e){}
 const ICONS = {
+  'Visit Upload':'<path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/>',
+  'Visit Discrepancies':'<path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/>',
   'AI Chat':'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
   'Reports Hub':'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
   'Status':'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/>',
@@ -339,7 +411,7 @@ const ICONS = {
   'Resigned':'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 11h6"/>',
   'Upload':'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
   'Settings':'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>' };
-const TABS = ['AI Chat','Reports Hub','Summary','Status','Expense Report','Expense Types','Approvals','Analysis','Comparison','Data Checks','Resigned','Upload','Settings'];
+const TABS = ['AI Chat','Reports Hub','Summary','Status','Expense Report','Expense Types','Approvals','Analysis','Comparison','Data Checks','Resigned','Visit Upload','Visit Discrepancies','Upload','Settings'];
 
 function toast(m, ms=4000){ const e = $('#msg'); e.textContent = m; e.style.display = 'block'; clearTimeout(e.t); e.t = setTimeout(()=>e.style.display='none', ms); }
 
@@ -1073,9 +1145,17 @@ function masker(){
   const code = {}; names.forEach((n,i) => code[n.toLowerCase()] = `P${i+1}Q`);
   return { hide: t => re ? t.replace(re, m => code[m.toLowerCase()]) : t, show: t => t.replace(/\bP(\d+)Q\b/g, (m,i) => names[i-1] || m) };
 }
+const AIS = {groq:'Groq', gemini:'Gemini'};
+let AI = 'groq';
+try{ if(AIS[localStorage.getItem('taAI')]) AI = localStorage.getItem('taAI'); }catch(e){}
+document.addEventListener('change', e => {
+  if(e.target.id !== 'aisel') return;
+  AI = e.target.value; try{ localStorage.setItem('taAI', AI); }catch(err){}
+  const typed = $('#cq')?.value; render(); if(typed) $('#cq').value = typed;
+});
 async function LLM(messages, schema){
   const mask = masker();
-  return mask.show(await api('ai', { json: !!schema, user: mask.hide(messages[1].content),
+  return mask.show(await api('ai', { provider: AI, json: !!schema, user: mask.hide(messages[1].content),
     system: mask.hide(messages[0].content) + (schema ? '\nReturn JSON matching this schema: '+JSON.stringify(schema) : '') }));
 }
 
@@ -1175,7 +1255,7 @@ async function ask(question){
   question = question.trim();
   if(!question || BUSY || notReady()) return;
   BUSY = true;
-  const item = {q:question, text:['Thinking…'], results:[], fresh:true};
+  const item = {q:question, text:['Thinking…'], results:[], fresh:true, ai:AI};
   item.ready = () => { if(TAB === 'AI Chat') render(); };
   CHAT.push(item); render();
   if(TAB === 'AI Chat') window.scrollTo(0, document.body.scrollHeight);
@@ -1199,12 +1279,12 @@ async function ask(question){
           item.note = 'Written insights unavailable ('+why+'). Press Retry for them.';
           item.text = ['The figures are below.'];
           done = true;
-        }else item.note = 'Gemini could not answer ('+why+'). Basic answer shown.';
+        }else item.note = AIS[AI]+' could not answer ('+why+'). Basic answer shown.';
       }
       if(!done){
         const a = answer(question);
         if(a){ item.text = a.text.filter(Boolean); item.scope = a.scope; item.results = a.data?.length ? [{title:'Result', cols:a.cols, data:a.data}] : []; }
-        else item.text = ['Gemini is unavailable and the basic mode cannot answer this question. Press Retry in a minute.'];
+        else item.text = [AIS[AI]+' is unavailable and the basic mode cannot answer this question. Press Retry, or pick the other assistant.'];
       }
       if(wantsFile(question) && item.results.length) chatExcel(CHAT.length-1);
     }
@@ -1239,12 +1319,12 @@ VIEWS['AI Chat'] = function(){
     a.fresh = false;
     const say = wait ? `<div id="live" class="say think" role="status"><p>${a.results.length ? 'Writing insights…' : 'Thinking…'}</p><b></b><b></b><b></b></div>`
       : `<div class="say">${a.text.map((x,j)=>`<p style="--i:${Math.min(j,8)}">${esc(x)}</p>`).join('')}</div>`;
-    return `<div class="you ${pop}">${esc(a.q)}</div><div class="reply ${wait?'wait':pop}"><span class="spark" aria-hidden="true"></span><div class="body">${a.note?`<p class="tag a">${esc(a.note)}</p>`:''}${a.scope?`<p class="mut">${esc(a.scope)}</p>`:''}
+    return `<div class="you ${pop}">${esc(a.q)}</div><div class="reply ${a.ai==='groq'?'groq':''} ${wait?'wait':pop}"><span class="spark" aria-hidden="true"></span><div class="body">${a.note?`<p class="tag a">${esc(a.note)}</p>`:''}${a.scope?`<p class="mut">${esc(a.scope)}</p>`:''}
       ${say}${a.results.map(chatTable).join('')}
       ${wait ? '' : `<p><button data-copy="${i}">Copy</button> <button data-retry="${i}" ${BUSY?'disabled':''}>Retry</button>${a.results.length || a.report ? ` <button data-chatxl="${i}">Download Excel${a.report?' again':''}</button>` : ''}</p>`}</div></div>`;
   }).join('');
   const hello = `<div class="hello"><div class="spark" aria-hidden="true"></div><h2>Hello, what shall we<br>check in TA today?</h2><div class="sugs">${chips}</div></div>`;
-  return `<div class="gm"><div class="bar"><span class="tag g">Powered by Gemini</span><span class="mut">Questions and figures are sent to Google; staff and manager names go as codes.</span>${CHAT.length?'<button data-chatclear="1">Clear chat</button>':''}</div>
+  return `<div class="gm ${AI==='groq'?'groq':''}"><div class="bar"><label class="mut">AI assistant <select id="aisel" ${BUSY?'disabled':''}>${Object.entries(AIS).map(([k,v])=>`<option value="${k}" ${k===AI?'selected':''}>${v}</option>`).join('')}</select></label>${CHAT.length?'<button data-chatclear="1">Clear chat</button>':''}</div>
     ${CHAT.length ? msgs : hello}
     <form id="cf" class="ask"><div class="box"><input id="cq" aria-label="Your question" placeholder="Ask anything about TA, or e.g. 'send deduction report in excel'" autocomplete="off"><button aria-label="Ask" ${BUSY?'disabled':''}>&#8593;</button></div></form>
     ${CHAT.length?`<div class="quick">${chips}</div>`:''}</div>`;
@@ -1266,11 +1346,128 @@ function readGroups(){
   return out;
 }
 
+let SEEN = '';
+// ---------- Doctor visits (DCR) and TA discrepancies ----------
+let VIS = null, VIS_NEW = null, VIS_BUSY = false, VIS_ERR = '';
+
+// one row per employee per day: the raw file has one row per doctor call
+function visitDays(raw){
+  const days = {};
+  raw.forEach(r => {
+    const emp = empKey(r['Employee Number']), date = iso(r['Dcr Date']);
+    if(!emp || !date) return;
+    const d = days[emp+'|'+date] ||= {emp, name:txt(r['Employee Name']), desig:txt(r.Designation), hq:txt(r['User HQ Name']), date, cats:new Set(), docs:new Set(), calls:0, dup:0, pending:0};
+    const doc = txt(r['Doctor Code']);
+    if(doc && d.docs.has(doc)) d.dup++; else { d.docs.add(doc); d.calls++; }
+    d.cats.add(txt(r['Work Category']).toUpperCase());
+    if(txt(r['Dcr Status']) !== 'Approved') d.pending++;
+  });
+  return Object.values(days).map(({cats, docs, ...d}) => ({...d, category:[...cats].filter(Boolean).join('+')}));
+}
+
+async function loadVisits(month){
+  VIS_BUSY = true; VIS_ERR = '';
+  try{ VIS = await api('visits', {month: month || ''}); }
+  catch(e){ VIS_ERR = e.message === 'Unknown action' ? 'Paste the new Code.gs and deploy a new version.' : e.message; }
+  VIS_BUSY = false; if(TAB.startsWith('Visit ')) render();
+}
+
+function visitReport(){
+  const staff = {};
+  const get = (emp, name, desig) => staff[emp] ||= {emp, name, desig, days:0, calls:0, dup:0, low:0, pending:0, cat:{}, claim:null, loc:{}, status:'No claim'};
+  VIS.rows.forEach(d => {
+    const s = get(d.emp, d.name, d.desig);
+    s.days++; s.calls += +d.calls; s.dup += +d.dup; s.pending += +d.pending;
+    d.category.split('+').forEach(c => s.cat[c] = (s.cat[c]||0) + 1);
+  });
+  DATA.claims.filter(c => c.month === VIS.month && c.status !== 'Not Claimed').forEach(c => {
+    const s = get(c.emp, c.name, c.desig);
+    s.claim = (s.claim||0) + c.applied; s.status = c.status;
+    Object.entries(c.loc).forEach(([k,v]) => s.loc[k] = (s.loc[k]||0) + v);
+  });
+  return Object.values(staff).map(s => {
+    const issues = [];
+    if(s.claim > 0 && !s.days) issues.push('TA claimed but no doctor visits');
+    if(s.days && s.claim === null) issues.push('Visits recorded but no TA claim');
+    if(s.days && s.claim > 0) LOC_HEADS.forEach(h => {
+      if(s.loc[h] > 0 && !s.cat[h]) issues.push(`${h} claimed, no ${h} visit day`);
+      if(s.cat[h] && !(s.loc[h] > 0)) issues.push(`${h} visit day, nothing claimed for ${h}`);
+    });
+    return {...s, issues};
+  });
+}
+
+function visitView(report){
+  const upload = `<div class="card"><h3>Upload doctor visit details</h3><p class="mut">CSV or Excel export for one month. Uploading the same month again replaces it.</p>
+    <input type="file" id="vfile" accept=".csv,.xlsx,.xls">${VIS_NEW ? `<p><b>${mLabel(VIS_NEW.month)}</b>: ${inr(VIS_NEW.records)} rows, ${new Set(VIS_NEW.rows.map(r=>r.emp)).size} staff, ${inr(VIS_NEW.rows.length)} field days. <button class="pri" id="vsave">${VIS?.months.includes(VIS_NEW.month)?'Replace month':'Save month'}</button></p>` : ''}</div>`;
+  const top = report ? '' : upload;
+  if(VIS_ERR) return top + `<div class="card"><p class="tag r">${esc(VIS_ERR)}</p> <button id="vreload">Try again</button></div>`;
+  if(!VIS){ if(!VIS_BUSY) loadVisits(); return top + '<div class="card">Loading visits…</div>'; }
+  if(!VIS.month) return report ? '<div class="card">No visit data yet. Use Visit Upload.</div>' : upload;
+  const pick = `<div class="bar"><label>Month <select id="vmonth">${VIS.months.map(m=>`<option value="${m}" ${m===VIS.month?'selected':''}>${mLabel(m)}</option>`).join('')}</select></label><button id="vdel">Delete this month</button></div>`;
+  if(!report) return upload + pick + `<div class="card">${mLabel(VIS.month)}: ${inr(VIS.rows.length)} field days saved. <button class="pri" data-tab="Visit Discrepancies">View discrepancies</button></div>`;
+  if(PARTIAL) return pick + '<div class="card">Older TA months are still loading. Open this tab again shortly.</div>';
+  if(!months().includes(VIS.month)) return pick + `<div class="card">Upload the TA data for ${mLabel(VIS.month)} to see discrepancies.</div>`;
+  const all = visitReport(), bad = all.filter(s=>s.issues.length).sort((a,b)=>(b.claim||0)-(a.claim||0));
+  const n = t => all.filter(s=>s.issues.some(i=>i.includes(t))).length;
+  const who = [col('Emp No',s=>s.emp), col('Name',s=>s.name), col('Designation',s=>s.desig)];
+  const nums = [money('TA claimed',s=>s.claim||0), count('Field days',s=>s.days)];
+  return pick
+    + kpis([['Staff with discrepancies', bad.length, `of ${all.length}`], ['Claimed, no visits', n('no doctor visits'), 'staff'], ['Visits, no claim', n('no TA claim'), 'staff'], ['Work type mismatch', all.filter(s=>s.issues.some(i=>i.includes('visit day'))).length, 'staff']])
+    + table('Discrepancies', [...who, col('TA status',s=>s.status), ...nums, col('Discrepancy',s=>s.issues.join('; '))], bad);
+};
+
+VIEWS['Visit Upload'] = () => visitView(false);
+VIEWS['Visit Discrepancies'] = () => visitView(true);
+
+document.addEventListener('change', async e => {
+  if(e.target.id === 'vmonth') return loadVisits(e.target.value);
+  if(e.target.id !== 'vfile' || !e.target.files[0]) return;
+  try{
+    toast('Reading file…', 60000);
+    const f = e.target.files[0], csv = /\.csv$/i.test(f.name);
+    // raw keeps dd-mm-yyyy dates as text, so they are not read as mm-dd
+    const wb = csv ? XLSX.read((await f.text()).replace(/^\uFEFF/,''), {type:'string', raw:true}) : XLSX.read(await f.arrayBuffer());
+    const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval:'', raw:true});
+    const missing = ['Employee Number','Dcr Date','Work Category','Doctor Code','Dcr Status'].filter(h => !(h in (raw[0]||{})));
+    if(missing.length) throw new Error('Missing columns: '+missing.join(', '));
+    const rows = visitDays(raw), ms = [...new Set(rows.map(r=>r.date.slice(0,7)))];
+    if(ms.length !== 1) throw new Error(ms.length ? 'The file has more than one month: '+ms.join(', ') : 'No readable visit dates found');
+    VIS_NEW = {month:ms[0], rows, records:raw.length}; toast('File checked'); render();
+  }catch(err){ VIS_NEW = null; toast(err.message, 8000); }
+});
+document.addEventListener('click', async e => {
+  const id = e.target.id;
+  if(id === 'vreload') return loadVisits();
+  if(id !== 'vsave' && id !== 'vdel') return;
+  const month = id === 'vsave' ? VIS_NEW.month : VIS.month, rows = id === 'vsave' ? VIS_NEW.rows : [];
+  if((id === 'vdel' || VIS?.months.includes(month)) && !confirm(`${id==='vdel'?'Delete':'Replace'} doctor visit data for ${mLabel(month)}?`)) return;
+  e.target.disabled = true; toast('Saving…', 60000);
+  try{ await api('uploadVisits', {month, rows}); VIS_NEW = null; toast('Done'); await loadVisits(rows.length ? month : ''); }
+  catch(err){ e.target.disabled = false; toast(err.message, 8000); }
+});
+
+// main tabs; a group opens to show its own tabs
+const GROUPS = [['AI Chat',['AI Chat']], ['Reports',['Reports Hub','Summary','Status']], ['Expenses',['Expense Report','Expense Types','Comparison','Analysis']],
+  ['Doctor Visits',['Visit Upload','Visit Discrepancies']], ['Checks',['Approvals','Data Checks','Resigned']], ['Admin',['Upload','Settings']]];
+let OPEN = '', NAV_TAB = '';
+function drawNav(opening){
+  if(NAV_TAB !== TAB){ NAV_TAB = TAB; OPEN = GROUPS.find(g=>g[1].includes(TAB))?.[0] || ''; }
+  const item = (t, label=t) => `<button data-tab="${t}" class="${t===TAB?'on':''}"><svg viewBox="0 0 24 24">${ICONS[t]}</svg>${label}</button>`;
+  $('#nav').innerHTML = GROUPS.map(([name,tabs]) => {
+    if(tabs.length === 1) return item(tabs[0], name);
+    const open = OPEN === name;
+    return `<button data-grp="${name}" class="grp ${tabs.includes(TAB)?'has':''}" aria-expanded="${open}"><svg viewBox="0 0 24 24">${ICONS[tabs[0]]}</svg>${name}<b>&#8250;</b></button>`
+      + (open ? `<div class="sub ${opening===name?'opening':''}">${tabs.map(t=>item(t)).join('')}</div>` : '');
+  }).join('');
+}
 function render(){
+  const here = [TAB,HUB,MONTH].join('|');
+  $('#app').classList.toggle('enter', here !== SEEN && TAB !== 'AI Chat'); SEEN = here;
   TABLES = [];
-  $('#nav').innerHTML = TABS.map(t=>`<button data-tab="${t}" class="${t===TAB?'on':''}"><svg viewBox="0 0 24 24">${ICONS[t]}</svg>${t}</button>`).join('');
+  drawNav();
   $('#title').textContent = TAB === 'Status' ? 'TA Submission Status' : TAB;
-  const noMonth = ['Upload','Settings'].includes(TAB), cmp = TAB === 'Comparison';
+  const noMonth = ['Upload','Settings','Visit Upload','Visit Discrepancies'].includes(TAB), cmp = TAB === 'Comparison';
   if(!noMonth && !MONTH){ $('#app').innerHTML = '<div class="card">No data yet. Use the Upload tab.</div>'; return; }
   const v = noMonth || cmp ? {rows:[],excluded:[]} : view(MONTH);
   $('#app').innerHTML = (noMonth || cmp || ['Summary','Analysis','Reports Hub','AI Chat'].includes(TAB) ? '' : monthChips()) + (noMonth || TAB==='Summary' || (TAB==='Reports Hub' && !HUB) ? '' : scopeBar()) + VIEWS[TAB](v.rows, v.excluded);
@@ -1278,6 +1475,24 @@ function render(){
 
 const dlgHead = title => `<div class="bar"><h3 style="margin:0 auto 0 0">${esc(title)}</h3><button onclick="this.closest('dialog').close()">Close</button></div>`;
 const amtTable = (h, a, foot) => `<h4>${h}</h4><div class="wrap" style="max-height:none"><table><tbody>${a.map(([k,v])=>`<tr><td>${k}</td><td class="n">${v}</td></tr>`).join('')}</tbody>${foot?`<tfoot><tr><td>${foot[0]}</td><td class="n">${foot[1]}</td></tr></tfoot>`:''}</table></div>`;
+// history across all loaded months for the staff popup
+function profileHtml(hist){
+  const rows = hist.filter(h => h.status !== 'Not Claimed'), head = t => `<h4 style="margin:18px 0 8px">${t}</h4>`;
+  if(!rows.length) return head('Profile') + '<p class="mut">No claims in any loaded month.</p>';
+  const list = Object.entries(group(rows, h=>h.month)).map(([m,a]) => ({m, claim:sum(a,h=>h.applied), ded:sum(a,h=>h.deduction),
+    fin:sum(a.filter(h=>isApproved(h.status)), h=>h.total), why:a.map(h=>h.remarks).filter(Boolean).join('; ')}));
+  const last = list.slice(-12), max = Math.max(1, ...last.flatMap(x=>[x.claim,x.fin]));
+  const tile = (l,v) => `<div class="kpi"><span>${l}</span><b style="font-size:20px">${v}</b></div>`;
+  const stick = (v,color,label) => `<i title="${label}: ${inr(v)}" style="height:${v/max*120}px;background:${color}"></i>`;
+  const mix = {}; rows.forEach(h => Object.entries(h.types).forEach(([k,v]) => mix[k] = r2((mix[k]||0)+v)));
+  const top = Object.entries(mix).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]), all = sum(top,x=>x[1]) || 1;
+  const cut = list.filter(x=>x.ded>0).reverse();
+  return (PARTIAL ? '<p class="tag a">Older months are still loading, so this history is incomplete.</p>' : '')
+    + head('Overview') + `<div class="kpis">${tile('Months claimed', list.length)}${tile('Average claim', inr(Math.round(sum(list,x=>x.claim)/list.length)))}${tile('Total approved', inr(sum(list,x=>x.fin)))}${tile('Total deducted', inr(sum(list,x=>x.ded)))}</div>`
+    + head('Trend: claimed (blue) and approved (teal)') + `<div class="trend">${last.map(x=>`<div><p>${stick(x.claim,'#3b82f6','Claimed')}${stick(x.fin,'#14b8a6','Approved')}</p><span>${mLabel(x.m)}</span></div>`).join('')}</div>`
+    + head('Expense mix, all months') + (top.length ? top.map(([k,v])=>`<div class="hb"><span title="${esc(k)}">${esc(k)}</span><div><i style="width:${v/all*100}%"></i></div><em>${Math.round(v/all*100)}%</em></div>`).join('') : '<p class="mut">No expense types recorded.</p>')
+    + head('Deduction history') + (cut.length ? `<div class="wrap" style="max-height:220px"><table><thead><tr><th>Month</th><th class="n">Claimed</th><th class="n">Deducted</th><th>Remarks</th></tr></thead><tbody>${cut.map(x=>`<tr><td>${mLabel(x.m)}</td><td class="n">${inr(x.claim)}</td><td class="n">${inr(x.ded)}</td><td style="white-space:normal">${esc(x.why)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">No deductions so far.</p>');
+}
 function detail(emp){
   const mine = monthView(DATA,MONTH,{...cfg(), designations:allDesigs()}).rows.filter(x=>x.emp===emp); if(!mine.length) return;
   const r = mine[0], others = new Set(cfg().others);
@@ -1292,7 +1507,7 @@ function detail(emp){
     + amtTable('Type-wise amount', lines.length ? lines : [['No claim this month','']], ['TA Claim', inr(claim)])
     + amtTable('Result', [['TA Claim',inr(claim)],['Deduction',inr(ded)], ...(add?[['Addition',inr(add)]]:[])], ['TA Final', mine.some(x=>isApproved(x.status)) ? inr(fin) : 'Pending'])
     + amtTable('Approval', mine.filter(x=>x.status!=='Not Claimed').flatMap(x=>[['Submitted',dmy(x.submitted)],['Manager approval',dmy(x.firstDate)+' '+esc(x.firstBy)],['HO approval',dmy(x.finalDate)+' '+esc(x.finalBy)], ...(x.remarks?[['Manager remarks',esc(x.remarks)]]:[])]))
-    + amtTable('Month history (claim / deduction / final)', hist.map(h=>[mLabel(h.month)+' - '+esc(h.status), `${inr(h.applied)} / ${inr(h.deduction)} / ${inr(h.total)}`]));
+    + profileHtml(hist);
   $('#dlg').showModal();
 }
 function typeDetail(type){
@@ -1351,7 +1566,8 @@ document.addEventListener('click', e => {
   if(el.tagName === 'SUMMARY'){ const box = el.parentElement; DD = box.open ? '' : box.dataset.dd; document.querySelectorAll('details.dd').forEach(x=>{ if(x!==box) x.open=false; }); return; }
   const d = el.dataset;
   if((d.ask || d.retry || d.dl !== undefined || d.xl || d.print || el.id === 'chk') && notReady()) return;
-  if(d.copy) copyAnswer(CHAT[+d.copy]);
+  if(d.grp){ OPEN = OPEN === d.grp ? '' : d.grp; drawNav(OPEN); }
+  else if(d.copy) copyAnswer(CHAT[+d.copy]);
   else if(d.retry){ if(!BUSY) ask(CHAT[+d.retry].q); }
   else if(d.cross){ CROSS = !CROSS; render(); }
   else if(d.print){
@@ -1432,6 +1648,33 @@ document.addEventListener('input', e => {
 });
 
 KEY = sessionStorage.getItem('taKey') || '';
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  $('#theme').textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
+}
+let saved = '';
+try{ saved = localStorage.getItem('taTheme') || ''; }catch(e){}
+setTheme(saved || 'light');
+$('#theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  setTheme(t); try{ localStorage.setItem('taTheme', t); }catch(e){}
+};
+// count whole-number figures up when a page opens; the exact original text is restored at the end
+function countUp(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('#app.enter .kpi b').forEach(el => {
+    const end = el.textContent, m = end.match(/^(\D?)([\d,]+)$/);
+    if(!m) return;
+    const to = +m[2].replace(/,/g,''), t0 = performance.now();
+    const step = t => {
+      const k = Math.min(1, (t - t0) / 800);
+      el.textContent = k < 1 ? m[1] + Math.round(to * (1 - (1-k)**3)).toLocaleString('en-IN') : end;
+      if(k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+new MutationObserver(countUp).observe($('#app'), {childList:true});
 KEY ? load() : login();
 }
 </script>
