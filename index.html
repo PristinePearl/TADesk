@@ -122,6 +122,34 @@ h4{margin:14px 0 6px}
 body:has(.report) header,body:has(.report) main>:not(.report){display:none}body:has(.report) main{padding:0}
 .report{border:0;box-shadow:none;padding:0;max-width:none}.report th,.report td{padding:1px 6px;line-height:1.3}h4{margin:7px 0 2px}.rk{gap:6px}.rk div{padding:4px 10px}.rk b{line-height:1.25}.rhead p{margin:2px 0 5px}.rhead br{display:none}.rhead p>b{margin-right:14px}.rk{grid-template-columns:repeat(6,1fr)}.rk div{padding:4px 6px}.rk b{font-size:12pt}.rk span,.rk small{font-size:8.5pt}.rhead h2{font-size:14pt}.rcols,.report table tr{break-inside:avoid}.report>p:last-child{font-size:8.5pt;margin-top:3px}h4{break-after:avoid}.report>p:last-child{margin:6px 0 0}.report .rcols{grid-template-columns:1fr 1fr}
 aside,.bar,.chips,.scope,header div{display:none!important}.grid{display:block}.grid .card{margin-bottom:10px}.card:not(.wide){break-inside:avoid}.cols{flex-wrap:wrap;overflow:visible}.wrap{max-height:none;overflow:visible}}
+/* ---- AI chat: Gemini style ---- */
+.gm{--g:linear-gradient(100deg,#4285f4,#9b72cb,#d96570,#9b72cb,#4285f4);max-width:980px;margin:0 auto;min-height:calc(100vh - 130px);display:flex;flex-direction:column}
+.spark{width:28px;height:28px;flex:none;background:var(--g);background-size:300% 100%;-webkit-clip-path:path('M14 0C15 8 20 13 28 14C20 15 15 20 14 28C13 20 8 15 0 14C8 13 13 8 14 0Z');clip-path:path('M14 0C15 8 20 13 28 14C20 15 15 20 14 28C13 20 8 15 0 14C8 13 13 8 14 0Z');animation:flow 6s linear infinite}
+.hello{margin:auto 0;padding:24px 0}.hello .spark{animation:flow 6s linear infinite,twinkle 1.2s ease-out}
+.hello h2{margin:14px 0 2px;font-size:clamp(28px,4.5vw,44px);line-height:1.15;letter-spacing:-.02em;background:var(--g);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 8s linear infinite}
+.sugs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:22px}
+.sugs button{text-align:left;min-height:68px;border-radius:16px;transition:transform .2s,box-shadow .2s}
+.sugs button:hover{transform:translateY(-3px);box-shadow:0 8px 22px #9b72cb33;border-color:#9b72cb}
+.quick{display:flex;gap:8px;overflow-x:auto;padding:2px 0}.quick button{white-space:nowrap}
+.gm .you{background:#e9eefc;color:var(--ink);border-radius:20px 20px 4px 20px;margin-bottom:14px}
+.reply{display:flex;gap:12px;align-items:flex-start;margin-bottom:22px}.reply>.body{flex:1;min-width:0}
+.think{padding:4px 0;color:var(--mut)}.think p{margin:0 0 8px}
+.think b{display:block;height:11px;margin:8px 0;border-radius:6px;background:linear-gradient(90deg,#4285f426,#9b72cb66,#d9657026,#4285f426);background-size:300% 100%;animation:flow 1.6s linear infinite}
+.think b:last-child{width:60%}.wait .spark{animation:flow 1.5s linear infinite,spin 1.8s ease-in-out infinite}
+#cf{margin-top:auto;padding:12px 0;align-items:center}
+.box{flex:1;display:flex;gap:6px;padding:6px 6px 6px 8px;border-radius:32px;border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--g) border-box;background-size:100% 100%,300% 100%;box-shadow:0 6px 24px #4285f41f;animation:edge 7s linear infinite}
+.box:focus-within{box-shadow:0 6px 30px #9b72cb59}.box input{border:0;outline:0;background:none}
+.box button{width:42px;height:42px;flex:none;padding:0;border:0;border-radius:50%;color:#fff;font-size:19px;background:linear-gradient(135deg,#4285f4,#9b72cb,#d96570);transition:transform .2s}
+.box button:not(:disabled):hover{transform:scale(1.1) rotate(-8deg)}
+.pop{animation:rise .4s ease-out both}.pop .body>*,.pop .say p{animation:rise .5s ease-out both;animation-delay:calc(var(--i,3)*.12s)}
+.pop .hb i{transform-origin:left;animation:grow .9s .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes flow{to{background-position:-300% 0}}
+@keyframes edge{to{background-position:0 0,-300% 0}}
+@keyframes spin{50%{transform:rotate(180deg) scale(.75)}100%{transform:rotate(360deg)}}
+@keyframes twinkle{from{transform:scale(0) rotate(-180deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.gm *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -369,17 +397,34 @@ const typeColumns = () => [...mains().map(t => [t, r => r.types[t]||0]), ['Other
 const otherAmt = r => { const o = new Set(cfg().others); return r2(Object.entries(r.types).reduce((t,[k,v]) => t+(o.has(k)?v:0), 0)); };
 
 function apply(d){
-  DATA = d;
+  DATA = d; PARTIAL = !!d.older;
   const ms = months();
   if(!ms.includes(MONTH)) MONTH = ms[ms.length-1] || '';
   if(!ms.includes(CMP[0]) || !ms.includes(CMP[1])) CMP = [ms[ms.length-2] || MONTH, MONTH];
   $('#sync').textContent = `${d.manpower.length} manpower records`;
 }
 
-async function load(){
+// the latest months load first; older ones follow in the background
+const RECENT = 3;
+let PARTIAL = false;
+const notReady = () => { if(PARTIAL) toast('Older months are still loading. If this stays, press Refresh.'); return PARTIAL; };
+async function load(fresh){
   $('#app').innerHTML = '<div class="card">Loading…</div>';
-  try{ apply(await api('init')); sessionStorage.setItem('taKey', KEY); if(!DATA.claims.length) TAB = 'Upload'; render(); }
-  catch(e){ login(e.message); }
+  try{ apply(await api('init', {recent:RECENT, fresh:!!fresh})); sessionStorage.setItem('taKey', KEY); if(!DATA.claims.length) TAB = 'Upload'; render(); }
+  catch(e){ return login(e.message); }
+  if(PARTIAL) loadOlder();
+}
+async function loadOlder(){
+  const d = DATA;
+  $('#sync').textContent = 'Loading older months…';
+  try{
+    const old = await api('older', {recent:RECENT});
+    if(DATA !== d) return;   // replaced by a newer load
+    d.claims = old.claims.concat(d.claims); d.older = false;
+    const typed = $('#cq')?.value;
+    apply(d);
+    if(!BUSY && !['Upload','Settings'].includes(TAB)){ render(); if(typed) $('#cq').value = typed; }
+  }catch(e){ if(DATA === d) $('#sync').textContent = 'Older months did not load. Press Refresh.'; }
 }
 
 function login(err){
@@ -899,7 +944,7 @@ let CHAT = [];
 const DIMS = [['team','Team',/\bteams?\b/],['desig','Designation',/\bdesig\w*/],['dept','Department',/\bdep(t|artment)s?\b/],['division','Division',/\bdivisions?\b/],['hq','HQ',/\b(hqs?|headquarters?)\b/],
   ['manager','Manager',/\bmanagers?\b/],['type','Expense type',/expense ?types?|expense heads?|categor\w*|allowances?/],['month','Month',/month ?wise|by month|monthly|trend|each month/],['emp','Staff',/\b(staff|employees?|persons?|people|who|claimants?)\b/]];
 const METRICS = {applied:'TA Claim', deduction:'Deduction', total:'TA Final', km:'Km'};
-const SAMPLES = ['Analyse this month','Why did claims change?','Send team report in Excel','Team wise claim','Top 10 staff by deduction','Who has not submitted?','Pending approvals by manager','Compare last 2 months by team','Expense type wise amount','Monthly trend of final amount','Late submissions','High claim exceptions'];
+const SAMPLES = ['Full analysis','Analyse this month','Why did claims change?','Send team report in Excel','Team wise claim','Top 10 staff by deduction','Who has not submitted?','Pending approvals by manager','Compare last 2 months by team','Expense type wise amount','Monthly trend of final amount','Late submissions','High claim exceptions'];
 const rx = s => String(s).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const hasWord = (q,v) => new RegExp('(^|[^a-z0-9])'+rx(v)+'($|[^a-z0-9])').test(q);
 
@@ -1018,50 +1063,26 @@ function answer(question){
     [col(label,x=>x.k), ...(key==='emp'?[]:[col('Staff',x=>x.staff,{n:true})]), ...(average?[money(name,x=>x.v)]:[]), money('TA Claim',x=>x.applied), money('Deduction',x=>x.ded), money('TA Final',x=>x.net), money('Km',x=>x.km)], top, 'v');
 }
 
-// ---------- real AI: a language model running inside this browser (free, no API key) ----------
-// The model plans the calculations and explains them. All figures are computed by runQuery().
-const WEBLLM_URL = 'https://esm.run/@mlc-ai/web-llm@0.2.89';
-const MODELS = [['Qwen3-4B-q4f16_1-MLC','Qwen3 4B - recommended, about 3.5 GB'],['Qwen3-8B-q4f16_1-MLC','Qwen3 8B - smartest, about 6 GB, strong GPU'],['Llama-3.2-3B-Instruct-q4f16_1-MLC','Llama 3.2 3B - lightest, about 2.3 GB'],['chrome','Chrome built-in AI - no extra library']];
-let LLM = null, LLMSTATE = '', MODEL = MODELS[0][0], BUSY = false;
-try{ MODEL = localStorage.getItem('taModel') || MODEL; }catch(e){}
-
-async function aiStart(){
-  if(LLMSTATE && !LLMSTATE.startsWith('Error')) return;
-  const status = t => { LLMSTATE = t; const el = $('#aistat'); if(el) el.textContent = t; };
-  LLMSTATE = 'Starting…'; if(TAB==='AI Chat') render();
-  try{
-    if(MODEL === 'chrome'){
-      if(!('LanguageModel' in self)) throw new Error('This browser has no built-in AI. Choose a Qwen model.');
-      const base = await LanguageModel.create({ monitor(m){ m.addEventListener('downloadprogress', e => status(`Downloading ${Math.round(e.loaded*100)}%`)); } });
-      LLM = async (messages, schema, onText) => {
-        const s = await base.clone();
-        try{ const out = await s.prompt(messages.map(m=>m.role.toUpperCase()+': '+m.content).join('\n\n'), schema ? {responseConstraint:schema} : {}); onText?.(out); return out; }
-        finally{ s.destroy(); }
-      };
-    }else{
-      if(!navigator.gpu || !await navigator.gpu.requestAdapter()) throw new Error('No WebGPU. Use desktop Chrome or Edge with hardware acceleration on.');
-      const webllm = await import(WEBLLM_URL);
-      const engine = await webllm.CreateMLCEngine(MODEL, { appConfig:{...webllm.prebuiltAppConfig, cacheBackend:'indexeddb'}, initProgressCallback: p => status(p.text) }, { context_window_size: 8192 });
-      LLM = async (messages, schema, onText) => {
-        await engine.resetChat();
-        const stream = await engine.chat.completions.create({ messages, stream:true, temperature: schema ? 0 : 0.3, max_tokens: 900,
-          ...(MODEL.startsWith('Qwen3') ? {extra_body:{enable_thinking:false}} : {}),
-          ...(schema ? {response_format:{type:'json_object', schema:JSON.stringify(schema)}} : {}) });
-        let out = '';
-        for await (const c of stream){ out += c.choices[0]?.delta?.content || ''; onText?.(out); }
-        return out.replace(/<think>[\s\S]*?<\/think>/g,'').trim();
-      };
-    }
-    LLMSTATE = 'ready';
-    try{ localStorage.setItem('taModel', MODEL); }catch(e){}
-  }catch(e){ LLM = null; LLMSTATE = 'Error: '+e.message; }
-  if(TAB==='AI Chat' && !BUSY) render();
+// ---------- AI: Gemini, called through Apps Script so the API key never reaches the browser ----------
+// Gemini plans the calculations and explains them. All figures are computed by runQuery().
+let BUSY = false;
+// staff and manager names leave this computer only as codes
+function masker(){
+  const names = [...new Set([...DATA.manpower.flatMap(m=>[m.name,m.manager]), ...DATA.claims.flatMap(c=>[c.name,c.manager,c.firstBy,c.finalBy])].map(txt).filter(n=>n.length>2))].sort((a,b)=>b.length-a.length);
+  const re = names.length ? new RegExp('(?<![A-Za-z0-9])('+names.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![A-Za-z0-9])','gi') : null;
+  const code = {}; names.forEach((n,i) => code[n.toLowerCase()] = `P${i+1}Q`);
+  return { hide: t => re ? t.replace(re, m => code[m.toLowerCase()]) : t, show: t => t.replace(/\bP(\d+)Q\b/g, (m,i) => names[i-1] || m) };
+}
+async function LLM(messages, schema){
+  const mask = masker();
+  return mask.show(await api('ai', { json: !!schema, user: mask.hide(messages[1].content),
+    system: mask.hide(messages[0].content) + (schema ? '\nReturn JSON matching this schema: '+JSON.stringify(schema) : '') }));
 }
 
 // ---------- query engine used by the AI ----------
 const TEXT_FIELDS = ['month','emp','name','desig','dept','division','team','hq','state','manager','status','late','expense_type'];
 const NUM_FIELDS = ['applied','deduction','addition','total','km','days_to_manager','days_to_ho','amount'];
-const SCHEMA = {type:'object', properties:{ queries:{type:'array', maxItems:3, items:{type:'object', properties:{
+const SCHEMA = {type:'object', properties:{ queries:{type:'array', maxItems:5, items:{type:'object', properties:{
     title:{type:'string'}, source:{enum:['claims','all_staff']}, months:{type:'array', items:{type:'string'}},
     filters:{type:'array', items:{type:'object', properties:{field:{enum:[...TEXT_FIELDS,...NUM_FIELDS]}, op:{enum:['=','!=','>','<','>=','<=','contains']}, value:{type:'string'}}, required:['field','op','value']}},
     group_by:{type:'array', items:{enum:TEXT_FIELDS}},
@@ -1103,12 +1124,12 @@ function runQuery(spec, allRows){
   const cols = [...by.map((k,i)=>col(labels[k], r=>r.keys[i])), ...heads.map((h,i)=>col(h, r=>r.v[i], {n:true}))];
   return { title: spec.title || 'Result', cols, data, groups, matched: rows.length, months: useMs };
 }
-const resultText = r => `### ${r.title} (${r.months.map(mLabel).join(', ')}; ${r.matched} records; ${r.groups} rows${r.data.length>25?', first 25 shown':''})\n`
-  + [r.cols.map(c=>c.h).join('|'), ...r.data.slice(0,25).map(d=>r.cols.map(c=>c.v(d)).join('|'))].join('\n');
+const resultText = r => `### ${r.title} (${r.months.map(mLabel).join(', ')}; ${r.matched} records; ${r.groups} rows${r.data.length>60?', first 60 shown':''})\n`
+  + [r.cols.map(c=>c.h).join('|'), ...r.data.slice(0,60).map(d=>r.cols.map(c=>c.v(d)).join('|'))].join('\n');
 
 async function aiAnswer(question, item, onText){
   const rows = months().flatMap(m => view(m).rows.map(r => ({...r, month:m})));
-  const list = (f, max=40) => [...new Set(rows.map(f).filter(Boolean))].slice(0,max).join(', ');
+  const list = (f, max=200) => [...new Set(rows.map(f).filter(Boolean))].slice(0,max).join(', ');
   const history = CHAT.slice(-4,-1).map(c => `Q: ${c.q}\nPlan: ${c.plan||'-'}`).join('\n');
   const plan = await LLM([{role:'system', content:
 `You plan data queries for a pharma company's sales-staff travel expense (TA) claims. Reply with JSON only.
@@ -1116,15 +1137,18 @@ Months available (use these codes, empty array = all): ${months().join(', ')}. L
 source "claims" = submitted claims. source "all_staff" = includes staff who have not submitted; use it for submission questions.
 Fields: applied=amount claimed, deduction, total=final approved, km. status values: ${list(r=>r.state2)}. late: yes/no.
 To analyse expense types group_by or filter expense_type and sum amount.
-Teams: ${list(r=>r.team)}. Designations: ${list(r=>r.desig)}. Departments: ${list(r=>r.dept,15)}. HQ: ${list(r=>r.hq)}. Managers: ${list(r=>r.manager)}. Expense types: ${allTypes().join(', ')}.
-Use 1 query for a simple question, 2 or 3 for "analyse" or "why" questions (for example monthly trend, then breakdown by team, then by staff). limit 0 = no limit.
+Teams: ${list(r=>r.team)}. Designations: ${list(r=>r.desig)}. Departments: ${list(r=>r.dept)}. HQ: ${list(r=>r.hq)}. Managers: ${list(r=>r.manager)}. Expense types: ${allTypes().join(', ')}.
+Use 1 query for a simple question. For "analyse", "full analysis" or "why" questions use 4 or 5 queries: monthly trend, by team, by expense type, top staff, and deductions or submission status. limit 0 = no limit.
 Example: "top 5 staff by deduction last month" -> {"queries":[{"title":"Top 5 by deduction","source":"claims","months":["${months().at(-1)}"],"filters":[],"group_by":["emp","name","team"],"metrics":[{"op":"sum","field":"deduction"},{"op":"sum","field":"applied"}],"sort":"desc","limit":5}]}
 If the question is only a greeting or not about this data, return {"queries":[]}.`},
     {role:'user', content: (history ? 'Earlier questions, for follow-ups:\n'+history+'\n\n' : '')+'Question: '+question}], SCHEMA);
+  onText?.('Calculating…');
   const specs = JSON.parse(plan.slice(plan.indexOf('{'), plan.lastIndexOf('}')+1)).queries || [];
   item.plan = JSON.stringify(specs).slice(0,600);
-  item.results = specs.slice(0,3).map(s => runQuery(s, rows));
-  const text = await LLM([{role:'system', content:'You are a sharp TA expense analyst. Answer the question directly in plain English. Use only numbers present in the results; never invent or recalculate totals. Amounts are in rupees. Give the answer first, then up to 4 short insights (what stands out, what to check). Keep it under 150 words. No tables, they are already shown to the user.'},
+  item.results = specs.slice(0,5).map(s => runQuery(s, rows));
+  item.ready?.();
+  const deep = /analy[sz]|\bwhy\b|detail|full|insight/i.test(question);
+  const text = await LLM([{role:'system', content:'You are a sharp TA expense analyst. Answer the question directly in plain English. Use only numbers present in the results; never invent or recalculate totals. Amounts are in rupees. Give the answer first, then up to 4 short insights (what stands out, what to check). No tables, they are already shown to the user. ' + (deep ? 'This is an analysis request: under 350 words, with short sections for trend, main drivers, risks or exceptions, and actions.' : 'Keep it under 150 words.')},
     {role:'user', content: `Question: ${question}\n\nResults:\n${item.results.map(resultText).join('\n\n') || '(no data query was needed)'}`}], null, onText);
   item.text = text.replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*\*/g,'').split('\n').filter(x=>x.trim());
 }
@@ -1149,11 +1173,18 @@ function chatReport(q){
 
 async function ask(question){
   question = question.trim();
-  if(!question || BUSY) return;
+  if(!question || BUSY || notReady()) return;
   BUSY = true;
-  const item = {q:question, text:['Thinking…'], results:[]};
+  const item = {q:question, text:['Thinking…'], results:[], fresh:true};
+  item.ready = () => { if(TAB === 'AI Chat') render(); };
   CHAT.push(item); render();
-  const live = t => { const el = $('#live'); if(el) el.textContent = t.replace(/<\/?think>/g,'').replace(/\*\*/g,''); };
+  if(TAB === 'AI Chat') window.scrollTo(0, document.body.scrollHeight);
+  const live = t => {
+    const el = $('#live'); if(!el) return;
+    const v = t.replace(/<\/?think>/g,'').replace(/\*\*/g,'');
+    if(v === 'Calculating…'){ el.querySelector('p').textContent = v; return; }
+    el.classList.remove('think'); el.textContent = v;
+  };
   try{
     const rep = chatReport(question);
     if(rep){
@@ -1161,19 +1192,24 @@ async function ask(question){
       Object.assign(item, {report:rep, text:[`${rep.id ? rep.name+' report' : rep.name} downloaded as Excel (${rep.ctx.ms.map(mLabel).join(', ')}${rep.ctx.label==='None'?'':'; '+rep.ctx.label}).`]});
     }else{
       let done = false;
-      if(LLM){
-        try{ await aiAnswer(question, item, live); done = true; }
-        catch(e){ item.note = 'AI could not process this ('+e.message+'). Basic answer shown.'; }
+      try{ await aiAnswer(question, item, live); done = true; }
+      catch(e){
+        const why = e.message==='Unknown action' ? 'paste the new Code.gs and deploy a new version' : e.message;
+        if(item.results.length){   // figures are ready, only the written explanation failed
+          item.note = 'Written insights unavailable ('+why+'). Press Retry for them.';
+          item.text = ['The figures are below.'];
+          done = true;
+        }else item.note = 'Gemini could not answer ('+why+'). Basic answer shown.';
       }
       if(!done){
         const a = answer(question);
         if(a){ item.text = a.text.filter(Boolean); item.scope = a.scope; item.results = a.data?.length ? [{title:'Result', cols:a.cols, data:a.data}] : []; }
-        else item.text = [LLM ? 'Please rephrase the question.' : 'Basic mode cannot understand this. Load the AI model above.'];
+        else item.text = ['Gemini is unavailable and the basic mode cannot answer this question. Press Retry in a minute.'];
       }
       if(wantsFile(question) && item.results.length) chatExcel(CHAT.length-1);
     }
   }catch(e){ item.text = ['Could not answer: '+e.message]; }
-  BUSY = false;
+  BUSY = false; item.fresh = true;
   if(TAB === 'AI Chat'){ render(); window.scrollTo(0, document.body.scrollHeight); $('#cq')?.focus(); }
 }
 function chatExcel(i){
@@ -1181,6 +1217,13 @@ function chatExcel(i){
   addSheet(wb, 'Answer', [['Item','Value'], ['Question',a.q], ['Scope',a.scope||''], ...a.text.filter(Boolean).map((t,j)=>['Line '+(j+1),t])]);
   a.results.forEach(r => addSheet(wb, r.title, tableAoa({cols:r.cols, rows:r.data})));
   XLSX.writeFile(wb, 'TA chat answer.xlsx');
+}
+// plain text that pastes cleanly into WhatsApp or an email
+function copyAnswer(a){
+  const tables = a.results.map(r => [r.title, ...r.data.slice(0,15).map(d => r.cols.map(c => c.n && typeof c.v(d)==='number' ? c.h+': '+inr(c.v(d)) : c.v(d)).join(' | ')),
+    ...(r.data.length>15 ? [`(first 15 of ${r.data.length} rows)`] : [])].join('\n'));
+  const text = [a.q, a.text.join('\n'), ...tables].join('\n\n');
+  navigator.clipboard.writeText(text).then(()=>toast('Copied'), ()=>toast('Could not copy. Select the text and copy it manually.'));
 }
 function chatTable(r){
   if(!r.data.length) return '<p class="mut">No matching records.</p>';
@@ -1190,18 +1233,21 @@ function chatTable(r){
     ${r.data.length>50?`<p class="mut">First 50 of ${r.data.length} rows. The Excel has all.</p>`:''}`;
 }
 VIEWS['AI Chat'] = function(){
-  const ready = LLMSTATE === 'ready', loading = LLMSTATE && !ready && !LLMSTATE.startsWith('Error');
-  const bar = `<div class="card"><div class="bar" style="margin:0"><select data-model="1" ${ready||loading?'disabled':''}>${MODELS.map(([v,l])=>`<option value="${v}" ${v===MODEL?'selected':''}>${l}</option>`).join('')}</select>
-    ${ready ? '<span class="tag g">AI ready - runs on this computer</span>' : `<button class="pri" data-aion="1" ${loading?'disabled':''}>Load AI model</button><span class="tag ${LLMSTATE.startsWith('Error')?'r':'a'}">Basic mode until the model is loaded</span>`}
-    ${CHAT.length?'<button data-chatclear="1">Clear chat</button>':''}</div>${ready?'':`<p class="mut" style="margin:8px 0 0" id="aistat">${esc(LLMSTATE || 'Free, no API key. The model downloads once and is then kept in this browser. Claim data is not sent anywhere.')}</p>`}</div>`;
+  const chips = SAMPLES.map(x=>`<button class="sample" data-ask="${esc(x)}">${esc(x)}</button>`).join('');
   const msgs = CHAT.map((a,i)=>{
-    const wait = BUSY && i===CHAT.length-1;
-    return `<div class="you">${esc(a.q)}</div><div class="card">${a.note?`<p class="tag a">${esc(a.note)}</p>`:''}${a.scope?`<p class="mut">${esc(a.scope)}</p>`:''}
-      <div ${wait?'id="live"':''} class="say">${a.text.map(x=>`<p>${esc(x)}</p>`).join('')}</div>${wait ? '' : a.results.map(chatTable).join('')}
-      ${!wait && (a.results.length || a.report) ? `<p><button data-chatxl="${i}">Download Excel${a.report?' again':''}</button></p>` : ''}</div>`;
+    const wait = BUSY && i===CHAT.length-1, pop = a.fresh ? 'pop' : '';
+    a.fresh = false;
+    const say = wait ? `<div id="live" class="say think" role="status"><p>${a.results.length ? 'Writing insights…' : 'Thinking…'}</p><b></b><b></b><b></b></div>`
+      : `<div class="say">${a.text.map((x,j)=>`<p style="--i:${Math.min(j,8)}">${esc(x)}</p>`).join('')}</div>`;
+    return `<div class="you ${pop}">${esc(a.q)}</div><div class="reply ${wait?'wait':pop}"><span class="spark" aria-hidden="true"></span><div class="body">${a.note?`<p class="tag a">${esc(a.note)}</p>`:''}${a.scope?`<p class="mut">${esc(a.scope)}</p>`:''}
+      ${say}${a.results.map(chatTable).join('')}
+      ${wait ? '' : `<p><button data-copy="${i}">Copy</button> <button data-retry="${i}" ${BUSY?'disabled':''}>Retry</button>${a.results.length || a.report ? ` <button data-chatxl="${i}">Download Excel${a.report?' again':''}</button>` : ''}</p>`}</div></div>`;
   }).join('');
-  return bar + `<div class="bar">${SAMPLES.map(s=>`<button class="sample" data-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>${msgs}
-    <form id="cf" class="ask"><input id="cq" placeholder="Ask anything about TA, or e.g. 'send deduction report in excel'" autocomplete="off"><button class="pri" ${BUSY?'disabled':''}>Ask</button></form>`;
+  const hello = `<div class="hello"><div class="spark" aria-hidden="true"></div><h2>Hello, what shall we<br>check in TA today?</h2><div class="sugs">${chips}</div></div>`;
+  return `<div class="gm"><div class="bar"><span class="tag g">Powered by Gemini</span><span class="mut">Questions and figures are sent to Google; staff and manager names go as codes.</span>${CHAT.length?'<button data-chatclear="1">Clear chat</button>':''}</div>
+    ${CHAT.length ? msgs : hello}
+    <form id="cf" class="ask"><div class="box"><input id="cq" aria-label="Your question" placeholder="Ask anything about TA, or e.g. 'send deduction report in excel'" autocomplete="off"><button aria-label="Ask" ${BUSY?'disabled':''}>&#8593;</button></div></form>
+    ${CHAT.length?`<div class="quick">${chips}</div>`:''}</div>`;
 };
 function groupCard(g){
   return `<div class="group"><div class="bar"><input class="gname" placeholder="Group name, e.g. Field Staff" value="${esc(g.name)}" maxlength="40"><button data-rmg="1">Remove group</button></div>
@@ -1304,7 +1350,10 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button,th,tr.click,summary'); if(!el) return;
   if(el.tagName === 'SUMMARY'){ const box = el.parentElement; DD = box.open ? '' : box.dataset.dd; document.querySelectorAll('details.dd').forEach(x=>{ if(x!==box) x.open=false; }); return; }
   const d = el.dataset;
-  if(d.cross){ CROSS = !CROSS; render(); }
+  if((d.ask || d.retry || d.dl !== undefined || d.xl || d.print || el.id === 'chk') && notReady()) return;
+  if(d.copy) copyAnswer(CHAT[+d.copy]);
+  else if(d.retry){ if(!BUSY) ask(CHAT[+d.retry].q); }
+  else if(d.cross){ CROSS = !CROSS; render(); }
   else if(d.print){
     const old = document.title; document.title = TAB==='Reports Hub' ? `TA ${REPORTS.find(r=>r[0]===HUB)[2]}` : `TA Summary ${mLabel(MONTH)}`;   // becomes the PDF file name
     window.print(); document.title = old;
@@ -1312,7 +1361,6 @@ document.addEventListener('click', e => {
   else if(d.rep){ HUB = d.rep==='-' ? '' : d.rep; DD = ''; render(); window.scrollTo(0,0); }
   else if(d.dl !== undefined) downloadReport(d.dl);
   else if(d.ask) ask(d.ask);
-  else if(d.aion) aiStart();
   else if(d.chatxl){ const c = CHAT[+d.chatxl]; c.report ? downloadReport(c.report.id, c.report.ctx) : chatExcel(+d.chatxl); }
   else if(d.chatclear){ if(!BUSY){ CHAT = []; render(); } }
   else if(d.reup){ REUP = d.reup; TAB = 'Upload'; DD = ''; render(); window.scrollTo(0,0); }
@@ -1326,7 +1374,7 @@ document.addEventListener('click', e => {
   else if(d.type) typeDetail(d.type);
   else if(d.all || d.none) document.querySelectorAll(`input[name=${d.all||d.none}]`).forEach(c=>c.checked=!!d.all);
   else if(d.del){ if(confirm(`Delete all data for ${mLabel(d.del)}?`)) send('deleteMonth',{month:d.del}); }
-  else if(el.id === 'reload') load();
+  else if(el.id === 'reload') load(true);
   else if(el.id === 'chk') checkFiles();
   else if(el.id === 'commit'){
     el.disabled = true;
@@ -1370,7 +1418,6 @@ document.addEventListener('change', e => {
     const menu = $('details[data-dd="d"] .menu'); if(menu) menu.scrollTop = top;
     return;
   }
-  if(e.target.dataset.model){ MODEL = e.target.value; LLMSTATE = ''; render(); return; }
   if(e.target.dataset.jump){ HUB = e.target.value; render(); }
   if(e.target.dataset.f){ F[e.target.dataset.f] = e.target.value; render(); }
   if(e.target.dataset.sm){ MONTH = e.target.value; render(); }
