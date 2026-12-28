@@ -78,6 +78,22 @@ tfoot td{font-weight:700;background:#f8f9fd;position:sticky;bottom:0}
 .hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .mut{color:var(--mut)}
+.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:8px}
+.hub button{text-align:left;padding:16px;border-radius:16px;box-shadow:var(--sh);border-top:4px solid var(--pri)}
+.hub b,.hub span{display:block}.hub b{font-size:14.5px;margin-bottom:4px}.hub span{font-weight:400;font-size:12px}
+.grid .wide{grid-column:1/-1;min-width:0}
+.lg{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:12px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.cols{display:flex;gap:18px;overflow-x:auto;align-items:flex-end;padding-bottom:4px}
+.cg{flex:1 0 auto;text-align:center}.cg>span{display:block;max-width:150px;margin:6px auto 0;font-size:11.5px;color:var(--mut)}
+.cb{display:flex;gap:4px;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}
+.cb div{min-width:34px}.cb em{display:block;font-style:normal;font-size:10.5px}.cb i{display:block;width:22px;margin:0 auto;border-radius:5px 5px 0 0}
+.hb div.st{display:flex;overflow:hidden}.hb div.st i{border-radius:0;min-width:0}
+.you{margin:0 0 8px auto;width:fit-content;max-width:80%;background:var(--pri);color:#fff;padding:9px 15px;border-radius:14px 14px 4px 14px}
+.sample{font-size:12px;padding:5px 11px;border-radius:30px}
+.ask{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:10px 0}.ask input{flex:1;min-width:0}
+.say p{margin:6px 0;white-space:pre-wrap}#live{white-space:pre-wrap}
+.ptitle h2{margin:0}.ptitle p{margin:2px 0 12px}
 .checks .pill{margin:0 6px 8px 0}
 .group{border:1px dashed #cdd3e4;border-radius:14px;padding:12px;margin-bottom:10px}
 .group .bar input{min-width:240px;font-weight:600}
@@ -85,14 +101,34 @@ tfoot td{font-weight:700;background:#f8f9fd;position:sticky;bottom:0}
 dialog{border:0;border-radius:18px;padding:22px;width:min(760px,94vw);max-height:90vh;box-shadow:0 24px 60px #10182840}
 dialog::backdrop{background:#10182873;backdrop-filter:blur(3px)}
 @media(max-width:820px){.shell{display:block}aside{position:static;width:auto;height:auto}nav{flex-direction:row;flex-wrap:wrap}main,header{padding-left:14px;padding-right:14px}.hb{grid-template-columns:110px 1fr 80px}}
-@media print{aside,.bar,.chips,.scope,header div{display:none}.wrap{max-height:none;overflow:visible}}
+h4{margin:14px 0 6px}
+.lbl{color:var(--mut);font-size:12px;font-weight:600}
+.pick{max-width:860px}.pick .scope{margin:6px 0 0}.pick .scope>.lbl{display:none}
+.report{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:26px;max-width:860px;font-size:10pt}
+.rhead{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid var(--pri);margin-bottom:12px}
+.rhead h2{margin:0;font-size:16pt}.rhead p{margin:4px 0 8px}.rhead>p{text-align:right;max-width:45%}
+.rk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rk div{background:var(--pri2);border-radius:10px;padding:8px 12px}
+.rk span,.rk small{display:block;color:var(--mut)}.rk b{font-size:15pt}
+.rcols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.report table{white-space:normal}
+.report th,.report td{padding:4px 6px;position:static;cursor:default;font-size:10pt;text-transform:none;letter-spacing:0}
+.report tbody tr:hover{background:none}
+.report tfoot{display:table-row-group}
+.report tr.sub td{font-weight:700;background:var(--pri2)}
+@media(max-width:820px){.rcols{grid-template-columns:1fr}.report{padding:14px;overflow:auto}}
+@page{size:A4;margin:9mm}
+@media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}#msg{display:none!important}
+body:has(.report) header,body:has(.report) main>:not(.report){display:none}body:has(.report) main{padding:0}
+.report{border:0;box-shadow:none;padding:0;max-width:none}.report th,.report td{padding:1px 6px;line-height:1.3}h4{margin:7px 0 2px}.rk{gap:6px}.rk div{padding:4px 10px}.rk b{line-height:1.25}.rhead p{margin:2px 0 5px}.rhead br{display:none}.rhead p>b{margin-right:14px}.rk{grid-template-columns:repeat(6,1fr)}.rk div{padding:4px 6px}.rk b{font-size:12pt}.rk span,.rk small{font-size:8.5pt}.rhead h2{font-size:14pt}.rcols,.report table tr{break-inside:avoid}.report>p:last-child{font-size:8.5pt;margin-top:3px}h4{break-after:avoid}.report>p:last-child{margin:6px 0 0}.report .rcols{grid-template-columns:1fr 1fr}
+aside,.bar,.chips,.scope,header div{display:none!important}.grid{display:block}.grid .card{margin-bottom:10px}.card:not(.wide){break-inside:avoid}.cols{flex-wrap:wrap;overflow:visible}.wrap{max-height:none;overflow:visible}}
 </style>
 </head>
 <body>
 <div class="shell">
-<aside><div class="brand"><i>TA</i>TA<br>Desk</div><nav id="nav"></nav></aside>
+<aside><div class="brand"><i>TA</i>PRISTINE<br>TA DESK</div><nav id="nav"></nav></aside>
 <div class="content">
-<header><h1 id="title">TA Desk</h1><div><span id="sync"></span><button id="reload">Refresh</button></div></header>
+<header><h1 id="title">TA DESK</h1><div><span id="sync"></span><button id="reload">Refresh</button></div></header>
 <main id="app"></main>
 </div></div>
 <dialog id="dlg"></dialog>
@@ -192,9 +228,17 @@ function buildRows(exp, sr){
   return { rows, notes, typeHeads };
 }
 
+const shiftMonth = (m,n) => { const [y,mo] = m.split('-').map(Number); return new Date(Date.UTC(y,mo-1+n,1)).toISOString().slice(0,7); };
 const monthEnd = m => { const [y,mo] = m.split('-').map(Number); return new Date(Date.UTC(y,mo,0)).toISOString().slice(0,10); };
 const days = (a,b) => a && b ? Math.round((Date.parse(b)-Date.parse(a))/864e5) : null;
-const resigned = dor => !['','-','NA','N/A','NIL'].includes(txt(dor).toUpperCase());
+const hasDor = dor => !['','-','NA','N/A','NIL'].includes(txt(dor).toUpperCase());
+const todayIso = () => new Date().toLocaleDateString('en-CA');
+const onNotice = dor => hasDor(dor) && iso(dor) > todayIso();        // last day is still ahead
+const resigned = dor => hasDor(dor) && !onNotice(dor);
+
+// designation comes only from manpower, never from the uploaded reports
+const NOMP = 'Not in manpower';
+const desigOf = m => m ? (m.desig || m.desigLong || 'No designation') : NOMP;
 
 // One month's view: claim rows enriched from manpower + manpower staff who are missing from the upload
 function monthView(data, month, cfg){
@@ -204,7 +248,7 @@ function monthView(data, month, cfg){
   const seen = new Set(claims.map(c => c.emp));
   const enrich = c => {
     const m = mp[c.emp];
-    const desig = (m ? (m.desig || m.desigLong || c.desig) : c.desig) || 'No designation';
+    const desig = desigOf(m);
     const isRes = !!m && resigned(m.dor);
     let state = c.status === 'Not Claimed' ? 'Not Submitted'
       : c.status === 'Applied' ? 'Manager Pending'
@@ -212,9 +256,12 @@ function monthView(data, month, cfg){
       : c.status === 'Final Approval' ? 'HO Approved'
       : /Unapprov/i.test(c.status) ? 'Returned' : c.status;
     if(isRes && c.status === 'Not Claimed') state = 'Resigned';
+    // joined in the report month (or later): nothing is due from them yet
+    else if(m && c.status === 'Not Claimed' && iso(m.doj).slice(0,7) >= month) state = 'New Joiner';
     const due = dueDate(month, cfg.dueDay);
     return { ...c, desig, inMp: !!m, resigned: isRes, dor: m ? m.dor : '', hq: m?.hq || '', division: m?.division || '', team: m?.team || 'No team',
-      name: c.name || m?.name, state2: state,
+      name: c.name || m?.name, doj: m ? iso(m.doj) : '', state2: state,
+      notice: !!m && onNotice(m.dor), dept: m?.dept || 'No department',
       late: !!c.submitted && c.submitted > due,
       d1: days(c.submitted, c.firstDate), d2: days(c.firstDate, c.finalDate) };
   };
@@ -222,12 +269,12 @@ function monthView(data, month, cfg){
   data.manpower.forEach(m => {
     const k = empKey(m.emp), doj = iso(m.doj);
     if(seen.has(k) || resigned(m.dor) || (doj && doj > monthEnd(month))) return;
-    rows.push(enrich({ month, emp:k, name:m.name, desig:m.desig||m.desigLong||'No designation', region:m.hq, state:'', manager:m.manager,
+    rows.push(enrich({ month, emp:k, name:m.name, desig:desigOf(m), region:m.hq, state:'', manager:m.manager,
       status:'Not Claimed', applied:0, deduction:0, addition:0, total:0, km:0, submitted:'', firstDate:'', finalDate:'',
       firstBy:'', finalBy:'', types:{}, loc:{}, srAmount:0 }));
   });
   const on = new Set(cfg.designations);
-  return { rows: rows.filter(r => on.has(r.desig)), excluded: rows.filter(r => !on.has(r.desig) && r.status !== 'Not Claimed') };
+  return { rows: rows.filter(r => on.has(r.desig) && r.state2 !== 'Resigned' /* resigned, no claim: Resigned tab only */), excluded: rows.filter(r => !on.has(r.desig) && r.status !== 'Not Claimed') };
 }
 function dueDate(month, day){
   let [y,m] = month.split('-').map(Number); m++; if(m > 12){ m = 1; y++; }
@@ -248,19 +295,23 @@ const group = (a,f) => a.reduce((o,r) => ((o[f(r)||'(blank)'] ||= []).push(r), o
 
 let DATA = null, KEY = '', TAB = 'Status', MONTH = '', CMP = ['',''], PENDING = null;
 const F = { q:'', team:'', status:'' };
-let SEL = { g:[], d:[] }, DD = false, REUP = '';
-try{ SEL = JSON.parse(localStorage.getItem('taSel')) || SEL; }catch(e){}
+let SEL = { g:[], d:[], t:[], p:[], off:[], vw:['c','d'], notice:false }, DD = '', REUP = '', CROSS = false;
+try{ SEL = { ...SEL, ...JSON.parse(localStorage.getItem('taSel')) }; }catch(e){}
 const ICONS = {
+  'AI Chat':'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  'Reports Hub':'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
   'Status':'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/>',
   'Expense Report':'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  'Summary':'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
   'Expense Types':'<path d="M12 3v9h9"/><circle cx="12" cy="12" r="9"/>',
   'Approvals':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   'Analysis':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   'Comparison':'<path d="M7 7h13l-4-4M17 17H4l4 4"/>',
   'Data Checks':'<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  'Resigned':'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 11h6"/>',
   'Upload':'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
   'Settings':'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>' };
-const TABS = ['Status','Expense Report','Expense Types','Approvals','Analysis','Comparison','Data Checks','Upload','Settings'];
+const TABS = ['AI Chat','Reports Hub','Summary','Status','Expense Report','Expense Types','Approvals','Analysis','Comparison','Data Checks','Resigned','Upload','Settings'];
 
 function toast(m, ms=4000){ const e = $('#msg'); e.textContent = m; e.style.display = 'block'; clearTimeout(e.t); e.t = setTimeout(()=>e.style.display='none', ms); }
 
@@ -274,14 +325,13 @@ async function api(action, body={}){
 }
 
 const allTypes = () => [...new Set([...DATA.claims.flatMap(c => Object.keys(c.types)), ...(DATA.settings.knownTypes||[])])];
-// designation as the report shows it: manpower first, claim report if the person is not in manpower
-function desigMap(){ const mp = {}; DATA.manpower.forEach(m => mp[empKey(m.emp)] = m.desig||m.desigLong); return c => mp[c.emp] || c.desig || 'No designation'; }
+function desigMap(){ const mp = {}; DATA.manpower.forEach(m => mp[empKey(m.emp)] = m); return c => desigOf(mp[c.emp]); }
 const defaultDesigs = () => [...new Set(DATA.claims.map(desigMap()))].filter(d => !/test/i.test(d));
-const allDesigs = () => [...new Set([...DATA.manpower.map(m => m.desig||m.desigLong||'No designation'), ...DATA.claims.map(desigMap())].filter(Boolean))].sort();
+const allDesigs = () => [...new Set([...DATA.manpower.map(desigOf), ...DATA.claims.map(desigMap())].filter(Boolean))].sort();
 function cfg(){
   const s = DATA.settings;
   return {
-    designations: s.designations || defaultDesigs(),
+    designations: [...(s.designations || defaultDesigs()), NOMP],
     others: s.others || allTypes().filter(t => !MAIN_DEFAULT.includes(t)),
     dueDay: s.dueDay || 5,
     groups: s.groups || []
@@ -302,12 +352,14 @@ function view(month){
   // an explicit selection wins over the default ticks in Settings
   return p.all ? v : { rows: monthView(DATA, month, {...cfg(), designations:[...p.set]}).rows, excluded: v.excluded };
 }
+// months ticked on Analysis. Unticked ones are remembered, so a newly uploaded month is included.
+const anMonths = () => months().filter(m => !SEL.off.includes(m));
 function scopeBar(){
   const c = cfg(), p = picked();
   const list = allDesigs(), nd = SEL.d.filter(d => list.includes(d)).length;
-  const inMonth = TAB === 'Comparison' ? null : group(monthView(DATA, MONTH, {...c, designations:list}).rows, r => r.desig);
+  const inMonth = TAB === 'Comparison' ? null : group((['Analysis','Reports Hub'].includes(TAB) ? anMonths() : [MONTH]).flatMap(m => monthView(DATA, m, {...c, designations:list}).rows), r => r.desig);
   return `<div class="scope"><span class="lbl">SHOW</span>${c.groups.map(g => `<label class="pill" title="${esc(g.items.join(', '))}"><input type="checkbox" data-sg="${esc(g.name)}" ${SEL.g.includes(g.name)?'checked':''}>${esc(g.name)}</label>`).join('')}
-    <details class="dd" ${DD?'open':''}><summary>Designations${nd ? ` (${nd})` : ''}</summary><div class="menu">${list.map(d => `<label><input type="checkbox" data-sd="${esc(d)}" ${SEL.d.includes(d)?'checked':''}><span style="flex:1">${esc(d)}${c.designations.includes(d)?'':' <span class="mut">(off by default)</span>'}</span>${inMonth ? `<span class="mut">${new Set((inMonth[d]||[]).map(r=>r.emp)).size}</span>` : ''}</label>`).join('')}</div></details>
+    <details class="dd" data-dd="d" ${DD==='d'?'open':''}><summary>Designations${nd ? ` (${nd})` : ''}</summary><div class="menu">${list.map(d => `<label><input type="checkbox" data-sd="${esc(d)}" ${SEL.d.includes(d)?'checked':''}><span style="flex:1">${esc(d)}${c.designations.includes(d)?'':' <span class="mut">(off by default)</span>'}</span>${inMonth ? `<span class="mut">${new Set((inMonth[d]||[]).map(r=>r.emp)).size}</span>` : ''}</label>`).join('')}</div></details>
     ${p.all ? '<span class="mut">Default designations from Settings</span>' : '<button data-clear="1">Clear selection</button>'}
     ${c.groups.length ? '' : '<span class="mut">Create designation groups in Settings.</span>'}</div>`;
 }
@@ -357,11 +409,12 @@ function tableHtml(id){
 const col = (h,v,x={}) => ({h,v,...x});
 const money = (h,v) => col(h,v,{n:true,sum:true});
 const count = (h,v) => money(h,v);
-const stateTag = r => { const c = {'HO Approved':'g','HO Pending':'a','Manager Pending':'a','Not Submitted':'r','Returned':'r'}[r.state2]||''; return `<span class="tag ${c}">${esc(r.state2)}</span>${r.resigned && r.state2!=='Resigned'?' <span class="tag r">Resigned</span>':''}${r.inMp?'':' <span class="tag">Not in manpower</span>'}`; };
-const base = () => [col('Emp No',r=>r.emp), col('Name',r=>r.name), col('Designation',r=>r.desig), col('Team',r=>r.team), col('Status',r=>r.state2,{f:stateTag})];
+const stateTag = r => { const c = {'HO Approved':'g','HO Pending':'a','Manager Pending':'a','Not Submitted':'r','Returned':'r'}[r.state2]||''; return `<span class="tag ${c}">${esc(r.state2)}</span>${r.resigned && r.state2!=='Resigned'?' <span class="tag r">Resigned</span>':''}${r.notice?` <span class="tag a">Notice Period till ${dmy(iso(r.dor))}</span>`:''}${r.inMp?'':' <span class="tag">Not in manpower</span>'}`; };
+const dojCol = () => col('Date of Joining', r=>r.doj, {f:r=>dmy(r.doj)});
+const base = () => [col('Emp No',r=>r.emp), col('Name',r=>r.name), col('Designation',r=>r.desig), dojCol(), col('Team',r=>r.team), col('Status',r=>r.state2,{f:stateTag})];
 const tone = l => /^Not|Returned|Deduction/.test(l) ? '#f04438' : /pending|Late|Awaiting/i.test(l) ? '#f79009' : /approved|^Submitted|Addition/i.test(l) ? '#12b76a' : '#6366f1';
 function donut(rows){
-  const parts = [['HO Approved','#12b76a'],['HO Pending','#f79009'],['Manager Pending','#fdb022'],['Returned','#b42318'],['Not Submitted','#f04438'],['Resigned','#98a2b3']]
+  const parts = [['HO Approved','#12b76a'],['HO Pending','#f79009'],['Manager Pending','#fdb022'],['Returned','#b42318'],['Not Submitted','#f04438'],['New Joiner','#98a2b3']]
     .map(([k,c]) => [k, c, rows.filter(r => r.state2 === k).length]).filter(x => x[2]);
   const total = parts.reduce((t,x) => t+x[2], 0) || 1; let at = 0;
   const stops = parts.map(([,c,n]) => `${c} ${at/total*100}% ${(at += n)/total*100}%`).join(',');
@@ -387,15 +440,15 @@ function filters(all){
   const opt = (key,label,vals) => `<select data-f="${key}"><option value="">${label}</option>${vals.map(v=>`<option ${F[key]===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`;
   const uniq = f => [...new Set(all.map(f).filter(Boolean))].sort();
   return `<div class="bar"><input id="q" placeholder="Search name / emp no" value="${esc(F.q)}">
-    ${opt('team','All teams',[...new Set(all.flatMap(teamsOf))].sort())}${opt('status','All statuses',uniq(r=>r.state2))}</div>`;
+    ${opt('team','All teams',[...new Set(all.flatMap(teamsOf))].sort())}${opt('status','All statuses',[...uniq(r=>r.state2), ...(all.some(r=>r.notice)?['Notice Period']:[])])}</div>`;
 }
 // one person can be listed under several teams ("A || B")
 const teamsOf = r => String(r.team||'').split(/\s*(?:\|\||,)\s*/).filter(Boolean);
-const filtered = rows => rows.filter(r => (!F.team||teamsOf(r).includes(F.team)) && (!F.status||r.state2===F.status)
+const filtered = rows => rows.filter(r => (!F.team||teamsOf(r).includes(F.team)) && (!F.status||(F.status==='Notice Period' ? r.notice : r.state2===F.status))
   && (!F.q || (r.emp+' '+r.name).toLowerCase().includes(F.q.toLowerCase())));
 
 function stats(rows){
-  const due = rows.filter(r => r.state2 !== 'Resigned');
+  const due = rows.filter(r => r.state2 !== 'Resigned' && r.state2 !== 'New Joiner');
   const sub = due.filter(r => r.status !== 'Not Claimed');
   const n = s => rows.filter(r => r.state2 === s).length;
   const people = a => new Set(a.map(r => r.emp)).size;   // one person can have two claims in a month
@@ -409,6 +462,66 @@ function stats(rows){
 
 // ---------- views ----------
 const VIEWS = {
+  'Summary'(){
+    const c = cfg(), p = picked();
+    const manTeams = DATA.manpower.filter(m=>!resigned(m.dor)).flatMap(teamsOf);
+    const teamList = [...new Set(manTeams)].sort();
+    const teamSel = SEL.t.filter(t => teamList.includes(t));
+    // summary never includes resigned staff, with or without a claim
+    const inTeam = r => !teamSel.length || teamsOf(r).some(t => teamSel.includes(t));
+    const deptList = [...new Set(DATA.manpower.filter(m=>!resigned(m.dor)).map(m=>m.dept||'No department'))].sort();
+    const deptSel = SEL.p.filter(d => deptList.includes(d));
+    const inScope = r => inTeam(r) && (!deptSel.length || deptSel.includes(r.dept));
+    const monthRows = m => view(m).rows.filter(r => !r.resigned && (SEL.notice || !r.notice) && inScope(r));
+    const rows = monthRows(MONTH), s = stats(rows);
+    const last3 = [-2,-1,0].map(n => { const m = shiftMonth(MONTH,n); return { m, s: months().includes(m) ? stats(monthRows(m)) : null }; });
+    const q = last3[1].s, prevM = last3[1].m;
+    const claims = rows.filter(r => r.status !== 'Not Claimed');
+    const hoWait = claims.filter(r=>r.status==='First Approval'), mgrWait = claims.filter(r=>!isApproved(r.status));
+    const tbl = (head, body, foot) => `<table><thead><tr>${head.map((h,i)=>`<th class="${i?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${body.map(r=>`<tr>${r.map((v,i)=>`<td class="${i?'n':''}">${v}</td>`).join('')}</tr>`).join('')}</tbody>${foot?`<tfoot><tr>${foot.map((v,i)=>`<td class="${i?'n':''}">${v}</td>`).join('')}</tr></tfoot>`:''}</table>`;
+    const rs = n => '₹'+Math.round(n).toLocaleString('en-IN');
+    const pct = (ded, claim) => claim ? (ded/claim*100).toFixed(2)+'%' : '-';
+    const delta = (now, old, fmt) => !q ? '' : `<small>${now===old ? 'No change' : (now>old?'▲ ':'▼ ')+fmt(Math.abs(now-old))} vs ${mLabel(prevM)}</small>`;
+    const card = (label, value, extra) => `<div><span>${label}</span><b>${value}</b>${extra||''}</div>`;
+    // one combined table: each team with its designations, then the team total
+    const money = t => [t.staff, rs(t.applied), rs(t.ded), pct(t.ded,t.applied), rs(t.net)];
+    const byClaim = o => Object.entries(o).map(([k,v])=>({k,v,t:stats(v)})).sort((x,y)=>y.t.applied-x.t.applied);
+    const line = (cls, cells) => `<tr class="${cls}">${cells.map((v,i)=>`<td class="${i>1?'n':''}">${v}</td>`).join('')}</tr>`;
+    const teamRows = byClaim(group(rows,r=>r.team)).map(team => {
+      const parts = byClaim(group(team.v,r=>r.desig)).filter(d => d.t.staff || d.t.applied);
+      return parts.map(d => line('', [esc(team.k), esc(d.k), ...money(d.t)])).join('')
+        + (parts.length > 1 ? line('sub', [esc(team.k), 'Team total', ...money(team.t)]) : '');
+    }).join('');
+    const combined = `<table><thead><tr>${['Team','Designation','Staff','TA Claim','Deduction','Deduction %','TA Final'].map((h,i)=>`<th class="${i>1?'n':''}">${h}</th>`).join('')}</tr></thead>
+      <tbody>${teamRows}</tbody><tfoot>${line('', ['Grand total','', ...money(s)])}</tfoot></table>`;
+    const measures = [['Staff due',t=>t.staff],['TA Claim',t=>rs(t.applied)],['Avg TA Claim per claimant',t=>t.sub ? rs(t.applied/t.sub) : '-'],['Deduction',t=>rs(t.ded)],['Deduction % of claim',t=>pct(t.ded,t.applied)],['TA Final',t=>rs(t.net)]];
+
+    const groups = c.groups.filter(g => SEL.g.includes(g.name)).map(g => g.name);
+    const single = SEL.d.filter(d => allDesigs().includes(d));
+    const chosen = p.all ? 'All (default designations)' : [...groups, ...(single.length > 6 ? [`${single.length} selected designations`] : single)].join(', ');
+    const teamText = !teamSel.length ? 'All teams' : teamSel.length > 6 ? `${teamSel.length} selected teams` : teamSel.join(', ');
+    const deptText = !deptSel.length ? 'All departments' : deptSel.length > 6 ? `${deptSel.length} selected departments` : deptSel.join(', ');
+    const multi = (key, label, list, sel) => `<div class="scope"><details class="dd" data-dd="${key}" ${DD===key?'open':''}><summary>${label}s${sel.length?` (${sel.length})`:''}</summary><div class="menu">${list.map(v=>`<label><input type="checkbox" data-ms="${key}" value="${esc(v)}" ${sel.includes(v)?'checked':''}><span>${esc(v)}</span></label>`).join('') || `<span class="mut">No ${label.toLowerCase()}s found in manpower.</span>`}</div></details>
+      ${sel.length ? `<button data-clearms="${key}">Clear ${label.toLowerCase()}s</button>` : `<span class="mut">All ${label.toLowerCase()}s</span>`}</div>`;
+    const left = view(MONTH).rows.filter(r => r.resigned && r.status!=='Not Claimed' && inScope(r));
+    const held = view(MONTH).rows.filter(r => r.notice && inScope(r));
+
+    return `<div class="card pick"><div class="bar"><label class="lbl">MONTH <select data-sm="1">${months().map(m=>`<option value="${m}" ${m===MONTH?'selected':''}>${mLabel(m)}</option>`).join('')}</select></label>
+      <span class="mut" style="margin-right:auto">In the print window choose "Save as PDF".</span><button class="pri" data-print="1">Print / Save as PDF</button></div>
+      <div class="lbl">DESIGNATION GROUP</div>${scopeBar()}<div class="lbl" style="margin-top:12px">DEPARTMENT</div>${multi('p','Department',deptList,deptSel)}<div class="lbl" style="margin-top:12px">TEAM</div>${multi('t','Team',teamList,teamSel)}
+      <div class="scope" style="margin-top:12px"><label class="pill"><input type="checkbox" data-notice="1" ${SEL.notice?'checked':''}>Include notice period staff (${held.length})</label></div>
+      ${left.length?`<p class="mut">Left out of this summary: ${left.length} resigned staff with a claim (₹${inr(sum(left,r=>r.applied))}).</p>`:''}</div>
+    <div class="report">
+      <div class="rhead"><div><h2>Pristine Pearl Pharma Pvt Ltd</h2><p>Monthly TA Summary</p><p>Month: <b>${mLabel(MONTH)}</b><br>Designation group: <b>${esc(chosen)}</b><br>Department: <b>${esc(deptText)}</b><br>Team: <b>${esc(teamText)}</b><br>Notice period staff: <b>${SEL.notice?'Included':'Not included'}</b></p></div>
+        <p class="mut">Prepared ${dmy(new Date().toLocaleDateString('en-CA'))}</p></div>
+      <div class="rk">${card('TA Claim', rs(s.applied), delta(s.applied, q?.applied, rs))}${card('Deduction', rs(s.ded), `<small>${pct(s.ded,s.applied)} of TA Claim</small>`)}${card('TA Final', rs(s.net), delta(s.net, q?.net, rs))}
+        ${card('Submitted', `${s.sub} of ${s.staff}`, `<small>${s.pct}% of staff due</small>`)}${card('Not submitted', s.notSub, delta(s.notSub, q?.notSub, String))}${card('HO approved', s.appr, `<small>${rs(s.hoNet)}</small>`)}</div>
+      <h4>Team and designation wise summary</h4>${combined}
+      <h4>Last 3 months comparison</h4>${tbl(['Measure', ...last3.map(x=>mLabel(x.m))], measures.map(([k,f])=>[k, ...last3.map(x=>x.s?f(x.s):'<span class="mut">Not uploaded</span>')]))}
+      <div class="rcols"><div><h4>Pending action</h4>${tbl(['Item','Count','Amount'], [['Not submitted', s.notSub, '-'], ['Manager approval pending / returned', mgrWait.length, rs(sum(mgrWait,r=>r.applied))], ['HO approval pending', hoWait.length, rs(sum(hoWait,r=>r.total))], ['Late submissions (after '+dmy(dueDate(MONTH,c.dueDay))+')', s.late, '-']])}</div></div>
+      <p class="mut">Excludes resigned${SEL.notice?'':' and notice period'} staff. TA Final includes claims awaiting HO, not those awaiting the manager. Additions: ${rs(s.add)}.</p>
+    </div>`;
+  },
   'Status'(rows){
     const s = stats(rows);
     const sm = (label,key) => table(label+'-wise submission', [col(label,g=>g.k), count('Staff',g=>g.staff), count('Submitted',g=>g.sub), count('Not submitted',g=>g.notSub),
@@ -425,7 +538,7 @@ const VIEWS = {
   'Expense Report'(rows){
     const list = filtered(rows).filter(r => r.status !== 'Not Claimed'), s = stats(list);
     return filters(rows) + kpis([['TA Claim ₹',inr(s.applied)],['Deduction ₹',inr(s.ded)],['TA Final ₹',inr(s.net),`${s.add?'incl. addition '+inr(s.add)+'. ':''}${s.pendingAmt?'Claim awaiting approval: '+inr(s.pendingAmt):''}`]])
-      + table('Staff TA (click a name for type-wise amounts)', [col('Emp No',r=>r.emp), col('Name',r=>r.name), col('Designation',r=>r.desig), col('Status',r=>r.state2,{f:stateTag}),
+      + table('Staff TA (click a name for type-wise amounts)', [col('Emp No',r=>r.emp), col('Name',r=>r.name), col('Designation',r=>r.desig), dojCol(), col('Status',r=>r.state2,{f:stateTag}),
         money('TA Claim',r=>r.applied), money('Deduction',r=>r.deduction),
         {...money('TA Final',r=>r.total), f:r => isApproved(r.status) ? inr(r.total)+(r.addition?` <span class="tag g">+${inr(r.addition)} added</span>`:'') : '<span class="mut">Pending</span>'}], list, {click:true});
   },
@@ -438,8 +551,9 @@ const VIEWS = {
       + table('Expense type wise amount (click a type for staff list)', [col('Expense type',x=>x.k), col('Staff',x=>x.staff,{n:true}), money('Amount ₹',x=>x.amt),
           col('Share %',x=>total?r2(x.amt/total*100):0,{n:true}), col('Average per staff ₹',x=>x.staff?r2(x.amt/x.staff):0,{n:true})], summary, {type:true})
       + `<p class="mut">Amounts are as claimed, before deduction.</p>`
-      + table('Designation × expense type', matrix([col('Designation',g=>g.k)]), Object.entries(group(list,r=>r.desig)).map(([k,a])=>({k,a})))
-      + table('Staff × expense type', matrix([col('Emp No',r=>r.emp), col('Name',r=>r.name), col('Designation',r=>r.desig)]), list, {click:true});
+      + `<div class="bar"><button data-cross="1">${CROSS?'Hide':'Show'} designation and staff breakdown</button></div>`
+      + (!CROSS ? '' : table('Designation × expense type', matrix([col('Designation',g=>g.k)]), Object.entries(group(list,r=>r.desig)).map(([k,a])=>({k,a})))
+      + table('Staff × expense type', matrix([col('Emp No',r=>r.emp), col('Name',r=>r.name), col('Designation',r=>r.desig), dojCol()]), list, {click:true}));
   },
   'Approvals'(rows){
     const list = filtered(rows).filter(r => r.status !== 'Not Claimed');
@@ -452,17 +566,38 @@ const VIEWS = {
       + table('Manager-wise approval speed', [col('First approver',g=>g.k), count('Claims approved',g=>g.a.length), col('Avg days',g=>+avg(g.a.map(r=>r.d1))||0,{n:true}),
         count('HO pending',g=>g.a.filter(r=>r.state2==='HO Pending').length)], Object.entries(group(list.filter(r=>r.firstBy),r=>r.firstBy)).map(([k,a])=>({k,a})));
   },
-  'Analysis'(rows){
-    const list = rows.filter(r => r.status !== 'Not Claimed');
+  'Analysis'(){
+    const ms = anMonths();
+    const list = ms.flatMap(m => view(m).rows).filter(r => r.status !== 'Not Claimed');
+    const panel = `<div class="scope"><span class="lbl">MONTHS</span>${months().map(m=>`<label class="pill"><input type="checkbox" data-am="${m}" ${ms.includes(m)?'checked':''}>${mLabel(m)}</label>`).join('')}
+      <button data-amall="1">All months</button></div>
+      <div class="bar"><span class="lbl">VIEW</span>${[['c','Consolidated'],['d','Detailed']].map(([k,l])=>`<label class="pill"><input type="checkbox" data-vw="${k}" ${SEL.vw.includes(k)?'checked':''}>${l}</label>`).join('')}</div>`;
+    if(!ms.length) return panel + '<div class="card">Tick at least one month.</div>';
+
+    const amounts = [['TA Claim','applied'],['Deduction','deduction'],['TA Final','total']];
+    const people = a => new Set(a.map(r=>r.emp)).size;
+    const rowsOf = key => Object.values(group(list, key)).map(a=>({ a, team:a[0].team, desig:a[0].desig, emp:a[0].emp, name:a[0].name }));
+    const totals = amounts.map(([h,f])=>money(h, g=>sum(g.a,r=>r[f])));
+    const period = ms.length === 1 ? mLabel(ms[0]) : ms.length === months().length ? `all ${ms.length} months` : ms.map(mLabel).join(', ');
+    // one set of columns per ticked month, then the total of those months
+    const monthly = ms.length > 1 ? ms.flatMap(m=>amounts.map(([h,f])=>money(`${mLabel(m)} ${h}`, g=>sum(g.a.filter(r=>r.month===m),r=>r[f])))) : [];
+    const figures = [...monthly, ...(ms.length > 1 ? totals.map(c=>({...c, h:'Total '+c.h})) : totals)];
+    const order = (x,y) => x.team.localeCompare(y.team) || x.desig.localeCompare(y.desig) || String(x.name).localeCompare(String(y.name));
+    let main = '';
+    if(SEL.vw.includes('c')) main += table(`Team wise consolidated (${period})`, [col('Team',g=>g.team), count('Staff',g=>people(g.a)), col('Designation',g=>g.desig), ...figures],
+      rowsOf(r=>r.team+'|'+r.desig).sort((x,y)=>x.team.localeCompare(y.team) || x.desig.localeCompare(y.desig)));
+    if(SEL.vw.includes('d')) main += table(`Team wise - staff detail (${period})`, [col('Team',g=>g.team), col('Staff',g=>`${g.emp} - ${g.name}`), col('Designation',g=>g.desig), ...figures],
+      rowsOf(r=>r.emp).sort(order));
+    if(!main) main = '<div class="card">Tick Consolidated or Detailed.</div>';
+
     const by = (key,f) => Object.entries(group(list,r=>r[key])).map(([k,a])=>[k,f(a)]).sort((a,b)=>b[1]-a[1]);
-    const types = [...mains().map(t=>[t,sum(list,r=>r.types[t])]), ['Other Expenses',sum(list,otherAmt)]].sort((a,b)=>b[1]-a[1]);
-    const others = cfg().others.map(t=>[t,sum(list,r=>r.types[t])]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
-    return `<div class="grid">${bars('Claimed by expense type ₹',types)}${bars('Inside "Other Expenses" ₹',others)}
+    const top = f => rowsOf(r=>r.emp).map(g=>[g.name, sum(g.a,r=>r[f])]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,15);
+    return panel + main + `<div class="grid">
       ${bars('Claimed by designation ₹',by('desig',a=>sum(a,r=>r.applied)))}${bars('Average claim by designation ₹',by('desig',a=>r2(sum(a,r=>r.applied)/a.length)))}
       ${bars('Claimed by team ₹',by('team',a=>sum(a,r=>r.applied)))}
       ${bars('Work-type split of approved net ₹',LOC_HEADS.map(h=>[h,sum(list,r=>isApproved(r.status)?r.loc[h]:0)]))}
-      ${bars('Highest deductions ₹',list.filter(r=>r.deduction).sort((a,b)=>b.deduction-a.deduction).slice(0,15).map(r=>[r.name,r.deduction]))}
-      ${bars('Highest claims ₹',[...list].sort((a,b)=>b.applied-a.applied).slice(0,15).map(r=>[r.name,r.applied]))}</div>`;
+      ${bars('Highest deductions ₹',top('deduction'))}
+      ${bars('Highest claims ₹',top('applied'))}</div>`;
   },
   'Comparison'(){
     const ms = months(), [a,b] = CMP;
@@ -470,14 +605,13 @@ const VIEWS = {
     const sel = i => `<select data-cmp="${i}">${ms.map(m=>`<option value="${m}" ${CMP[i]===m?'selected':''}>${mLabel(m)}</option>`).join('')}</select>`;
     const pair = (title,label,items) => table(title, [col(label,x=>x.k), col(mLabel(a),x=>x.a,{n:true}), col(mLabel(b),x=>x.b,{n:true}), col('Change',x=>r2(x.b-x.a),{n:true}), col('Change %',x=>x.a?r2((x.b-x.a)/x.a*100):'',{n:true})], items);
     const metrics = [['Staff due','staff'],['Submitted','sub'],['Submitted %','pct'],['Claimed ₹','applied'],['Deduction ₹','ded'],['Approved net ₹','net']].map(([k,f])=>({k,a:sa[f],b:sb[f]}));
-    const byType = [...mains().map(t=>({k:t,a:sum(A,r=>r.types[t]),b:sum(B,r=>r.types[t])})), {k:'Other Expenses',a:sum(A,otherAmt),b:sum(B,otherAmt)}];
     const byKey = key => [...new Set([...A,...B].map(r=>r[key]||'(blank)'))].map(k=>({k, a:sum(A.filter(r=>(r[key]||'(blank)')===k),r=>r.applied), b:sum(B.filter(r=>(r[key]||'(blank)')===k),r=>r.applied)}));
     const names = {}; [...A,...B].forEach(r=>names[r.emp]=r.name);
     const staff = Object.keys(names).map(e=>({k:e+' - '+names[e], a:sum(A.filter(r=>r.emp===e),r=>r.applied), b:sum(B.filter(r=>r.emp===e),r=>r.applied)})).filter(x=>x.a||x.b);
     const trend = ms.map(m=>({m,...stats(view(m).rows)}));
     return `<div class="bar">Compare ${sel(0)} with ${sel(1)}</div>`
       + table('Month-wise trend', [col('Month',t=>t.m,{f:t=>mLabel(t.m)}), col('Staff due',t=>t.staff,{n:true}), col('Submitted',t=>t.sub,{n:true}), col('Submitted %',t=>t.pct,{n:true}), col('Claimed ₹',t=>t.applied,{n:true}), col('Deduction ₹',t=>t.ded,{n:true}), col('Approved net ₹',t=>t.net,{n:true})], trend)
-      + pair('Summary','Measure',metrics) + pair('By expense type ₹','Expense type',byType) + pair('By designation ₹','Designation',byKey('desig'))
+      + pair('Summary','Measure',metrics) + pair('By designation ₹','Designation',byKey('desig'))
       + pair('By team ₹','Team',byKey('team')) + pair('Staff-wise claimed ₹','Staff',staff);
   },
   'Data Checks'(rows, excluded){
@@ -497,6 +631,25 @@ const VIEWS = {
       + list('Claim period outside the selected month', u.notes.otherMonth||[])
       + '</div>';
   },
+  'Resigned'(){
+    const p = picked(), claims = group(DATA.claims.filter(c=>c.month===MONTH && c.status!=='Not Claimed'), c=>c.emp);
+    const all = DATA.manpower.filter(m=>resigned(m.dor)).map(m => {
+      const c = claims[empKey(m.emp)] || [];
+      return { emp:empKey(m.emp), name:m.name, desig:desigOf(m), team:m.team||'No team', doj:iso(m.doj),
+        dor:iso(m.dor), dorText:m.dor, claims:c.length, status:c.map(x=>x.status).join(', '),
+        applied:sum(c,x=>x.applied), deduction:sum(c,x=>x.deduction), total:sum(c,x=>x.total) };
+    }).filter(r => p.all || p.set.has(r.desig));
+    const list = all.filter(r => (!F.q || (r.emp+' '+r.name).toLowerCase().includes(F.q.toLowerCase())) && (!F.team || teamsOf(r).includes(F.team)))
+      .sort((a,b)=>b.dor.localeCompare(a.dor));
+    const teams = [...new Set(all.flatMap(teamsOf))].sort();
+    return `<div class="bar"><input id="q" placeholder="Search name / emp no" value="${esc(F.q)}"><select data-f="team"><option value="">All teams</option>${teams.map(t=>`<option ${F.team===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`
+      + kpis([['Resigned staff',list.length], [`With a claim in ${mLabel(MONTH)}`, list.filter(r=>r.claims).length, 'TA Claim ₹'+inr(sum(list,r=>r.applied))]])
+      + table('Notice period staff (still active)', [col('Emp No',r=>r.emp), col('Name',r=>r.name), col('Designation',r=>r.desig||r.desigLong), dojCol(), col('Last working date',r=>r.dor,{f:r=>dmy(r.dor)}), col('Department',r=>r.dept), col('Team',r=>r.team)],
+        DATA.manpower.filter(m=>onNotice(m.dor)).map(m=>({...m, emp:empKey(m.emp), desig:desigOf(m), doj:iso(m.doj), dor:iso(m.dor), dept:m.dept||'No department', team:m.team||'No team'}))
+          .filter(r => (p.all || p.set.has(r.desig)) && (!F.q || (r.emp+' '+r.name).toLowerCase().includes(F.q.toLowerCase())) && (!F.team || teamsOf(r).includes(F.team))).sort((a,b)=>a.dor.localeCompare(b.dor)))
+      + table('Resigned staff', [col('Emp No',r=>r.emp), col('Name',r=>r.name), col('Designation',r=>r.desig), dojCol(), col('Date of Resignation',r=>r.dor||r.dorText,{f:r=>esc(dmy(r.dor)||r.dorText)}),
+        col('Team',r=>r.team), col(`${mLabel(MONTH)} claim`,r=>r.status||'No claim'), money('TA Claim',r=>r.applied), money('Deduction',r=>r.deduction), money('TA Final',r=>r.total)], list, {click:true});
+  },
   'Upload'(){
     const d = new Date(); d.setMonth(d.getMonth()-1, 1);
     const def = REUP || d.toLocaleDateString('en-CA').slice(0,7);
@@ -510,13 +663,545 @@ const VIEWS = {
   },
   'Settings'(){
     const c = cfg(), box = (name,v,on) => `<label class="pill"><input type="checkbox" name="${name}" value="${esc(v)}" ${on?'checked':''}>${esc(v)}</label>`;
-    return `<div class="card checks"><h3>Designations shown by default</h3><p class="mut">Used when nothing is ticked on a report page. You can still pick any designation there.</p><div class="bar"><button data-all="dg">Select all</button><button data-none="dg">Clear</button></div>${allDesigs().map(d=>box('dg',d,c.designations.includes(d))).join('')}</div>
+    return `<div class="card checks"><h3>Designations shown by default</h3><p class="mut">Used when nothing is ticked on a report page. You can still pick any designation there.</p><div class="bar"><button data-all="dg">Select all</button><button data-none="dg">Clear</button></div>${allDesigs().filter(d=>d!==NOMP).map(d=>box('dg',d,c.designations.includes(d))).join('')}</div>
       <div class="card checks"><h3>Designation groups</h3><p class="mut">Name a group and tick its designations. Groups show as checkboxes on every report page, and you can tick more than one.</p>
         <div id="groups">${c.groups.map(groupCard).join('')}</div><button id="addg">+ Add group</button></div>
       <div class="card checks"><h3>Expense types counted as "Other Expenses"</h3><p class="mut">Unticked types get their own column. New types appear here after an upload.</p>${allTypes().length?allTypes().map(t=>box('ot',t,c.others.includes(t))).join(''):'<span class="mut">Upload a month first.</span>'}</div>
       <div class="card"><h3>Submission due date</h3>Day <input type="number" id="due" min="1" max="28" value="${c.dueDay}" style="width:80px"> of the following month</div>
       <button class="pri" id="save">Save settings</button>`;
   }
+};
+// ---------- Reports Hub ----------
+let HUB = '', HEATS = [];
+const PAL = ['#4f46e5','#06b6d4','#12b76a','#f79009','#f04438','#8b5cf6','#ec4899','#0ea5e9','#84cc16','#98a2b3'];
+const rupee = n => '₹'+Math.round(n||0).toLocaleString('en-IN');
+const short = n => Math.abs(n)>=1e7 ? r2(n/1e7)+'Cr' : Math.abs(n)>=1e5 ? r2(n/1e5)+'L' : Math.abs(n)>=1e3 ? Math.round(n/100)/10+'K' : String(r2(n));
+const share = (a,b) => b ? r2(a/b*100) : 0;
+const uniqEmp = a => new Set(a.map(r=>r.emp)).size;
+const chart = (title, body, wide) => `<div class="card${wide?' wide':''}"><h3>${esc(title)}</h3>${body || '<p class="mut">No data.</p>'}</div>`;
+const legend = names => `<div class="lg">${names.map((n,i)=>`<span><i style="background:${PAL[i%PAL.length]}"></i>${esc(n)}</span>`).join('')}</div>`;
+const gridOf = (...c) => `<div class="grid">${c.join('')}</div>`;
+// vertical grouped columns: series = [[name, [value per label]]]
+function columns(title, labels, series, fmt=short){
+  const max = Math.max(1, ...series.flatMap(s=>s[1]));
+  return chart(title, labels.length && legend(series.map(s=>s[0])) + `<div class="cols">${labels.map((l,i)=>`<div class="cg"><div class="cb">${series.map(([n,v],j)=>`<div title="${esc(n)}: ${inr(v[i])}"><em>${fmt(v[i])}</em><i style="height:${Math.max(0,v[i])/max*140}px;background:${PAL[j%PAL.length]}"></i></div>`).join('')}</div><span>${esc(l)}</span></div>`).join('')}</div>`, true);
+}
+function line(title, labels, values, fmt=short){
+  if(!labels.length) return chart(title, '');
+  const max = Math.max(1, ...values), W = 600, x = i => labels.length === 1 ? W/2 : 40+i*(W-80)/(labels.length-1), y = v => 150-v/max*120;
+  return chart(title, `<svg viewBox="0 0 ${W} 180" style="width:100%">
+    <polyline fill="none" stroke="${PAL[0]}" stroke-width="2.5" points="${values.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>
+    ${values.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${PAL[0]}"/><text x="${x(i)}" y="${y(v)-10}" text-anchor="middle" font-size="11" font-weight="600">${fmt(v)}</text><text x="${x(i)}" y="172" text-anchor="middle" font-size="11" fill="#667085">${esc(labels[i])}</text>`).join('')}</svg>`);
+}
+// share donut: top 9 slices, the rest as "Others"
+function pie(title, pairs, fmt=rupee){
+  let a = pairs.filter(p=>p[1]>0).sort((x,y)=>y[1]-x[1]);
+  if(a.length > 10) a = [...a.slice(0,9), ['Others', sum(a.slice(9),p=>p[1])]];
+  const total = sum(a,p=>p[1]); let at = 0;
+  const stops = a.map(([,v],i)=>`${PAL[i]} ${at/total*100}% ${(at+=v)/total*100}%`).join(',');
+  return chart(title, a.length && `<div class="donut"><div class="ring" style="background:conic-gradient(${stops})"><div><b>${short(total)}</b><span class="mut">total</span></div></div>
+    <div class="legend">${a.map(([k,v],i)=>`<p><span><i style="background:${PAL[i]}"></i>${esc(k)}</span><b>${fmt(v)} <span class="mut">${share(v,total)}%</span></b></p>`).join('')}</div></div>`);
+}
+// horizontal stacked bars: rows = [[label, [value per part]]]
+function stacked(title, parts, rows){
+  const max = Math.max(1, ...rows.map(r=>sum(r[1],v=>v)));
+  return chart(title, rows.length && legend(parts) + rows.map(([l,v])=>`<div class="hb"><span title="${esc(l)}">${esc(l)}</span><div class="st">${v.map((n,i)=>n>0?`<i title="${esc(parts[i])}: ${inr(n)}" style="width:${n/max*100}%;background:${PAL[i%PAL.length]}"></i>`:'').join('')}</div><em>${short(sum(v,n=>n))}</em></div>`).join(''), true);
+}
+function heat(title, rowKeys, colKeys, value){
+  const g = rowKeys.map(r=>colKeys.map(c=>value(r,c))), max = Math.max(1, ...g.flat());
+  if(rowKeys.length) HEATS.push([title, [['', ...colKeys], ...rowKeys.map((r,i)=>[r, ...g[i]])]]);
+  return chart(title, rowKeys.length && colKeys.length && `<div class="wrap"><table><thead><tr><th></th>${colKeys.map(c=>`<th class="n">${esc(c)}</th>`).join('')}</tr></thead><tbody>${
+    rowKeys.map((r,i)=>`<tr><td>${esc(r)}</td>${g[i].map(v=>`<td class="n" style="background:rgba(79,70,229,${(Math.max(0,v)/max*.55).toFixed(2)})">${v?inr(v):'-'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`, true);
+}
+const sortedPairs = (list,key,f,n=15) => Object.entries(group(list,r=>r[key])).map(([k,a])=>[k,f(a)]).sort((a,b)=>b[1]-a[1]).slice(0,n);
+const staffGroups = a => Object.values(group(a,r=>r.emp)).map(v=>({v, emp:v[0].emp, name:v[0].name, desig:v[0].desig, team:v[0].team}));
+const staffCols = [col('Emp No',g=>g.emp), col('Name',g=>g.name), col('Designation',g=>g.desig), col('Team',g=>g.team)];
+const topStaff = (claims,f,n=15) => staffGroups(claims).map(g=>[g.name, sum(g.v,f)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,n);
+
+// amount summary by any field
+function dimension(label, key){
+  return c => {
+    const data = Object.entries(group(c.claims,r=>r[key])).map(([k,a])=>({k, staff:uniqEmp(a), n:a.length, applied:sum(a,r=>r.applied), ded:sum(a,r=>r.deduction), net:sum(a,r=>r.total), km:sum(a,r=>r.km)})).sort((a,b)=>b.applied-a.applied);
+    const top = data.slice(0,12);
+    return gridOf(pie(`TA Claim share by ${label}`, data.map(x=>[x.k,x.applied])), bars(`Average amount per claim by ${label} ₹`, data.map(x=>[x.k, r2(x.applied/x.n)]).sort((a,b)=>b[1]-a[1]).slice(0,12)),
+        columns(`Claim, deduction and final by ${label} (top ${top.length})`, top.map(x=>x.k), [['TA Claim',top.map(x=>x.applied)],['Deduction',top.map(x=>x.ded)],['TA Final',top.map(x=>x.net)]]),
+        ...(c.ms.length>1 ? [heat(`${label} × month TA Claim ₹`, data.map(x=>x.k), c.ms.map(mLabel), (k,m)=>sum(c.claims.filter(r=>(r[key]||'(blank)')===k && mLabel(r.month)===m),r=>r.applied))] : []))
+      + table(`${label} wise report`, [col(label,x=>x.k), col('Staff',x=>x.staff,{n:true}), money('Claims',x=>x.n), money('TA Claim',x=>x.applied), money('Deduction',x=>x.ded),
+          col('Deduction %',x=>share(x.ded,x.applied),{n:true}), money('TA Final',x=>x.net), col('Avg per staff',x=>r2(x.applied/x.staff),{n:true}), money('Km',x=>x.km)], data);
+  };
+}
+const complianceBy = (label,key,rows) => table(`${label} wise compliance`, [col(label,g=>g.k), count('Staff due',g=>g.staff), count('Submitted',g=>g.sub), count('Not submitted',g=>g.notSub),
+  col('Submitted %',g=>g.pct,{n:true}), count('Late',g=>g.late), count('Manager pending',g=>g.mgr), count('HO pending',g=>g.ho), count('HO approved',g=>g.appr)],
+  Object.entries(group(rows,r=>r[key])).map(([k,a])=>({k,...stats(a)})));
+
+// [id, category, name, description, run(context)]
+const REPORTS = [
+  ['trend','Overview','Monthly Trend','Claim, deduction, final and headcount by month', c=>{
+    const d = c.ms.map(m=>{ const a = c.claims.filter(r=>r.month===m); return {m, staff:uniqEmp(a), applied:sum(a,r=>r.applied), ded:sum(a,r=>r.deduction), net:sum(a,r=>r.total)}; });
+    const L = d.map(x=>mLabel(x.m));
+    return gridOf(columns('TA Claim, Deduction, TA Final', L, [['TA Claim',d.map(x=>x.applied)],['Deduction',d.map(x=>x.ded)],['TA Final',d.map(x=>x.net)]]),
+      line('Average claim per claimant ₹', L, d.map(x=>x.staff?r2(x.applied/x.staff):0)), line('Claimants', L, d.map(x=>x.staff), String))
+      + table('Monthly trend', [col('Month',x=>mLabel(x.m)), col('Claimants',x=>x.staff,{n:true}), money('TA Claim',x=>x.applied), money('Deduction',x=>x.ded), col('Deduction %',x=>share(x.ded,x.applied),{n:true}), money('TA Final',x=>x.net)], d);
+  }],
+  ['team','Overview','Team Report','Amounts and share by team', dimension('Team','team')],
+  ['desig','Overview','Designation Report','Amounts and share by designation', dimension('Designation','desig')],
+  ['dept','Overview','Department Report','Amounts and share by department', dimension('Department','dept')],
+  ['hq','Overview','HQ Report','Amounts and share by headquarter', dimension('HQ','hq')],
+  ['div','Overview','Division Report','Amounts and share by division', dimension('Division','division')],
+  ['mgr','Overview','Reporting Manager Report','Amounts under each reporting manager', dimension('Manager','manager')],
+  ['top','Staff','Top Claimants','Highest claims, final and km', c=>{
+    const d = staffGroups(c.claims).map(g=>({...g, applied:sum(g.v,r=>r.applied), net:sum(g.v,r=>r.total), km:sum(g.v,r=>r.km)})).sort((a,b)=>b.applied-a.applied);
+    const total = sum(d,x=>x.applied), top10 = sum(d.slice(0,10),x=>x.applied);
+    return gridOf(bars('Top 15 claims ₹', topStaff(c.claims,r=>r.applied)), bars('Top 15 TA Final ₹', topStaff(c.claims,r=>r.total)), bars('Top 15 kilometres', topStaff(c.claims,r=>r.km)),
+      pie('Share of top 10 claimants', [['Top 10',top10],['All others',r2(total-top10)]]))
+      + table('Staff ranking', [...staffCols, money('TA Claim',g=>g.applied), money('TA Final',g=>g.net), money('Km',g=>g.km)], d);
+  }],
+  ['slab','Staff','Claim Slabs','How many staff fall in each amount range', c=>{
+    const slabs = [['0 - 2,000',0,2000],['2,001 - 5,000',2000,5000],['5,001 - 10,000',5000,10000],['10,001 - 15,000',10000,15000],['15,001 - 25,000',15000,25000],['Above 25,000',25000,Infinity]];
+    // one entry per person per month
+    const pm = Object.values(group(c.claims,r=>r.month+'|'+r.emp)).map(a=>sum(a,r=>r.applied));
+    const d = slabs.map(([k,lo,hi])=>{ const a = pm.filter(v=>v>(lo||-1) && v<=hi); return {k, n:a.length, amt:sum(a,v=>v)}; });
+    return gridOf(columns('Staff-months per claim slab', d.map(x=>x.k), [['Count',d.map(x=>x.n)]], String), pie('Amount by slab', d.map(x=>[x.k,x.amt])))
+      + table('Claim slabs (per person per month)', [col('Slab ₹',x=>x.k), count('Count',x=>x.n), money('Amount',x=>x.amt)], d);
+  }],
+  ['var','Staff','Month-on-Month Variance','Who went up or down between the last two ticked months', c=>{
+    if(c.ms.length < 2) return '<div class="card">Tick at least two months.</div>';
+    const [a,b] = c.ms.slice(-2);
+    const d = staffGroups(c.claims.filter(r=>r.month===a||r.month===b)).map(g=>{ const A = sum(g.v.filter(r=>r.month===a),r=>r.applied), B = sum(g.v.filter(r=>r.month===b),r=>r.applied); return {...g, A, B, ch:r2(B-A)}; }).sort((x,y)=>y.ch-x.ch);
+    return gridOf(bars(`Biggest increase (${mLabel(a)} → ${mLabel(b)}) ₹`, d.filter(x=>x.ch>0).slice(0,15).map(x=>[x.name,x.ch])), bars('Biggest decrease ₹', d.filter(x=>x.ch<0).slice(-15).reverse().map(x=>[x.name,-x.ch])))
+      + table('Staff variance', [...staffCols, money(mLabel(a),g=>g.A), money(mLabel(b),g=>g.B), money('Change',g=>g.ch)], d);
+  }],
+  ['out','Staff','High Claim Exceptions','Claims above 1.5 × the designation average', c=>{
+    const av = {}; Object.entries(group(c.claims,r=>r.desig)).forEach(([k,a])=>av[k] = sum(a,r=>r.applied)/a.length);
+    const d = c.claims.filter(r=>r.applied > av[r.desig||'(blank)']*1.5).map(r=>({...r, avg:r2(av[r.desig]), times:r2(r.applied/av[r.desig])})).sort((a,b)=>b.times-a.times);
+    return gridOf(bars('Exceptions by team', sortedPairs(d,'team',a=>a.length), String), bars('Exceptions by designation', sortedPairs(d,'desig',a=>a.length), String))
+      + table('Exception list', [col('Month',r=>mLabel(r.month)), col('Emp No',r=>r.emp), col('Name',r=>r.name), col('Designation',r=>r.desig), col('Team',r=>r.team), money('TA Claim',r=>r.applied), col('Designation avg',r=>r.avg,{n:true}), col('Times avg',r=>r.times,{n:true})], d);
+  }],
+  ['types','Expense','Expense Type Mix','Share and monthly movement of each expense type', c=>{
+    const cs = typeColumns().map(([k,f])=>({k,f,amt:sum(c.claims,f)})).filter(x=>x.amt).sort((a,b)=>b.amt-a.amt);
+    return gridOf(pie('Share by expense type', cs.map(x=>[x.k,x.amt])), bars('Amount by expense type ₹', cs.map(x=>[x.k,x.amt])),
+      stacked('Month-wise expense mix', cs.map(x=>x.k), c.ms.map(m=>[mLabel(m), cs.map(x=>sum(c.claims.filter(r=>r.month===m),x.f))])))
+      + table('Expense type by month', [col('Expense type',x=>x.k), ...c.ms.map(m=>money(mLabel(m), x=>sum(c.claims.filter(r=>r.month===m),x.f))), money('Total',x=>x.amt)], cs);
+  }],
+  ['teamtype','Expense','Team × Expense Type','Heat map of spend by team and type', c=>{
+    const cs = typeColumns().filter(([,f])=>sum(c.claims,f)), by = group(c.claims,r=>r.team), teams = Object.keys(by).sort();
+    return gridOf(heat('Team × expense type ₹', teams, cs.map(x=>x[0]), (t,k)=>sum(by[t], cs.find(x=>x[0]===k)[1])), stacked('Expense mix by team', cs.map(x=>x[0]), teams.map(t=>[t, cs.map(([,f])=>sum(by[t],f))])))
+      + table('Team × expense type', [col('Team',g=>g.k), ...cs.map(([k,f])=>money(k,g=>sum(g.a,f))), money('TA Claim',g=>sum(g.a,r=>r.applied))], teams.map(k=>({k,a:by[k]})));
+  }],
+  ['work','Expense','Work Type Split','HQ, EX HQ and outstation split of approved claims', c=>{
+    const ok = c.claims.filter(r=>isApproved(r.status)), by = group(ok,r=>r.desig), f = h => r => r.loc[h]||0;
+    return gridOf(pie('Approved net by work type', LOC_HEADS.map(h=>[h,sum(ok,f(h))])), stacked('Work type by designation', LOC_HEADS, Object.entries(by).map(([k,a])=>[k, LOC_HEADS.map(h=>sum(a,f(h)))])))
+      + table('Work type by team', [col('Team',g=>g.k), ...LOC_HEADS.map(h=>money(h,g=>sum(g.a,f(h))))], Object.entries(group(ok,r=>r.team)).map(([k,a])=>({k,a})));
+  }],
+  ['km','Expense','Travel Km','Kilometres and travel allowance per km', c=>{
+    const ta = r => r.types['Travel Allowance']||0, a = c.claims.filter(r=>r.km>0), rate = v => { const k = sum(v,r=>r.km); return k ? r2(sum(v,ta)/k) : 0; };
+    const d = staffGroups(a).map(g=>({...g, km:sum(g.v,r=>r.km), ta:sum(g.v,ta), rate:rate(g.v)})).sort((x,y)=>y.km-x.km);
+    return gridOf(bars('Km by team', sortedPairs(a,'team',v=>sum(v,r=>r.km))), bars('Travel allowance per km by team ₹', sortedPairs(a,'team',rate)), bars('Top 15 staff by km', d.slice(0,15).map(x=>[x.name,x.km])), line('Total km by month', c.ms.map(mLabel), c.ms.map(m=>sum(a.filter(r=>r.month===m),r=>r.km))))
+      + table('Staff travel', [...staffCols, money('Km',g=>g.km), money('Travel Allowance',g=>g.ta), col('₹ per km',g=>g.rate,{n:true})], d);
+  }],
+  ['ded','Deduction','Deduction Analysis','Where and how much is being deducted', c=>{
+    const ok = c.claims.filter(r=>isApproved(r.status)), pc = a => share(sum(a,r=>r.deduction), sum(a,r=>r.applied));
+    const d = ok.filter(r=>r.deduction>0);
+    return gridOf(line('Deduction % by month', c.ms.map(mLabel), c.ms.map(m=>pc(ok.filter(r=>r.month===m))), v=>v+'%'), bars('Deduction % by team', sortedPairs(ok,'team',pc), v=>v+'%'),
+      bars('Deduction % by designation', sortedPairs(ok,'desig',pc), v=>v+'%'), bars('Highest deductions ₹', topStaff(d,r=>r.deduction)))
+      + table('Deducted claims', [col('Month',r=>mLabel(r.month)), col('Emp No',r=>r.emp), col('Name',r=>r.name), col('Team',r=>r.team), money('TA Claim',r=>r.applied), money('Deduction',r=>r.deduction), col('Deduction %',r=>share(r.deduction,r.applied),{n:true}), col('Manager remarks',r=>r.remarks)], d.sort((a,b)=>b.deduction-a.deduction));
+  }],
+  ['comp','Compliance','Submission Compliance','Who submitted and who did not', c=>{
+    const d = c.ms.map(m=>({m,...stats(c.rows.filter(r=>r.month===m))}));
+    const miss = staffGroups(c.rows.filter(r=>r.state2==='Not Submitted')).map(g=>({...g, n:g.v.length, months:g.v.map(r=>mLabel(r.month)).join(', ')})).sort((a,b)=>b.n-a.n);
+    return gridOf(columns('Submitted vs not submitted', d.map(x=>mLabel(x.m)), [['Submitted',d.map(x=>x.sub)],['Not submitted',d.map(x=>x.notSub)]], String), line('Submitted %', d.map(x=>mLabel(x.m)), d.map(x=>x.pct), v=>v+'%'),
+      pie('Current status mix', Object.entries(group(c.rows,r=>r.state2)).map(([k,a])=>[k,a.length]), String), bars('Not submitted by team', sortedPairs(c.rows.filter(r=>r.state2==='Not Submitted'),'team',a=>a.length), String))
+      + table('Not submitted list', [...staffCols, count('Months missed',g=>g.n), col('Months',g=>g.months)], miss) + complianceBy('Team','team',c.rows) + complianceBy('Designation','desig',c.rows);
+  }],
+  ['late','Compliance','Late Submissions','Claims submitted after the due date', c=>{
+    const d = c.claims.filter(r=>r.late);
+    return gridOf(columns('Late claims by month', c.ms.map(mLabel), [['Late',c.ms.map(m=>d.filter(r=>r.month===m).length)]], String), bars('Late by team', sortedPairs(d,'team',a=>a.length), String), bars('Repeat late submitters', staffGroups(d).map(g=>[g.name,g.v.length]).sort((a,b)=>b[1]-a[1]).slice(0,15), String))
+      + table('Late submission list', [col('Month',r=>mLabel(r.month)), col('Emp No',r=>r.emp), col('Name',r=>r.name), col('Team',r=>r.team), col('Submitted on',r=>r.submitted,{f:r=>dmy(r.submitted)}), money('TA Claim',r=>r.applied)], d);
+  }],
+  ['tat','Compliance','Approval Turnaround','Days taken by managers and HO', c=>{
+    const slab = v => v<=2 ? '0-2 days' : v<=5 ? '3-5 days' : v<=10 ? '6-10 days' : 'Over 10 days', names = ['0-2 days','3-5 days','6-10 days','Over 10 days'];
+    const m = c.claims.filter(r=>r.d1!=null), h = c.claims.filter(r=>r.d2!=null), mean = a => +avg(a)||0;
+    const d = Object.entries(group(m,r=>r.firstBy)).map(([k,a])=>({k, n:a.length, days:mean(a.map(r=>r.d1))})).sort((a,b)=>b.days-a.days);
+    return gridOf(columns('Claims by approval time', names, [['Submit → manager',names.map(s=>m.filter(r=>slab(r.d1)===s).length)],['Manager → HO',names.map(s=>h.filter(r=>slab(r.d2)===s).length)]], String),
+      bars('Slowest approvers (avg days)', d.slice(0,15).map(x=>[x.k,x.days]), String), line('Avg days submit → manager', c.ms.map(mLabel), c.ms.map(k=>mean(m.filter(r=>r.month===k).map(r=>r.d1))), String), line('Avg days manager → HO', c.ms.map(mLabel), c.ms.map(k=>mean(h.filter(r=>r.month===k).map(r=>r.d2))), String))
+      + table('Approver turnaround', [col('First approver',x=>x.k), count('Claims',x=>x.n), col('Avg days',x=>x.days,{n:true})], d);
+  }],
+  ['age','Compliance','Pending Ageing','Claims still waiting for approval', c=>{
+    const today = todayIso(), names = ['0-7 days','8-15 days','16-30 days','Over 30 days','Date not available'];
+    const slab = v => v==null ? names[4] : v<=7 ? names[0] : v<=15 ? names[1] : v<=30 ? names[2] : names[3];
+    const d = c.claims.filter(r=>!isApproved(r.status)||r.status==='First Approval').map(r=>({...r, age:days(r.status==='First Approval'?r.firstDate:r.submitted, today)}));
+    return gridOf(columns('Pending claims by age', names, [['Claims',names.map(s=>d.filter(r=>slab(r.age)===s).length)]], String), pie('Pending amount by stage', Object.entries(group(d,r=>r.state2)).map(([k,a])=>[k,sum(a,r=>r.applied)])), bars('Pending amount by team ₹', sortedPairs(d,'team',a=>sum(a,r=>r.applied))))
+      + table('Pending claims', [col('Month',r=>mLabel(r.month)), col('Emp No',r=>r.emp), col('Name',r=>r.name), col('Team',r=>r.team), col('Manager',r=>r.manager), col('Status',r=>r.state2,{f:stateTag}), col('Waiting days',r=>r.age??'',{n:true}), money('TA Claim',r=>r.applied)], d.sort((a,b)=>(b.age||0)-(a.age||0)));
+  }]
+];
+
+VIEWS['Reports Hub'] = function(){
+  const rep = REPORTS.find(r=>r[0]===HUB);
+  if(!rep) return `<div class="bar"><button class="pri" data-dl="">Download all reports (detailed Excel)</button><span class="mut">Uses the months and designations last selected.</span></div>` + Object.entries(group(REPORTS,r=>r[1])).map(([cat,a])=>`<h4>${esc(cat)}</h4><div class="hub">${a.map(([id,,name,desc])=>`<button data-rep="${id}"><b>${esc(name)}</b><span class="mut">${esc(desc)}</span></button>`).join('')}</div>`).join('');
+  const ms = anMonths();
+  const head = `<div class="bar"><button data-rep="-">&#8592; All reports</button><select data-jump="1">${REPORTS.map(r=>`<option value="${r[0]}" ${r[0]===HUB?'selected':''}>${esc(r[1]+' - '+r[2])}</option>`).join('')}</select><button class="pri" data-dl="${HUB}">Download detailed Excel</button><button data-print="1">Print / Save as PDF</button></div>
+    <div class="scope"><span class="lbl">MONTHS</span>${months().map(m=>`<label class="pill"><input type="checkbox" data-am="${m}" ${ms.includes(m)?'checked':''}>${mLabel(m)}</label>`).join('')}<button data-amall="1">All months</button></div>`;
+  if(!ms.length) return head + '<div class="card">Tick at least one month.</div>';
+  const all = ms.flatMap(m => view(m).rows.map(r => ({...r, month:m})));
+  const rows = filtered(all), claims = rows.filter(r=>r.status!=='Not Claimed');
+  const applied = sum(claims,r=>r.applied), ded = sum(claims,r=>r.deduction);
+  return head + filters(all) + `<div class="ptitle"><h2>${esc(rep[2])}</h2><p class="mut">${ms.map(mLabel).join(', ')}${F.team?' | Team: '+esc(F.team):''}${F.status?' | Status: '+esc(F.status):''}${F.q?' | Search: '+esc(F.q):''}</p></div>`
+    + kpis([['Claimants',uniqEmp(claims)],['Claims',claims.length],['TA Claim',rupee(applied)],['Deduction',rupee(ded),share(ded,applied)+'% of claim'],['TA Final',rupee(sum(claims,r=>r.total))]])
+    + rep[4]({ms, rows, claims});
+};
+// ---------- detailed Excel ----------
+function addSheet(wb, name, aoa){
+  if(aoa.length < 2) return;
+  let n = name.replace(/[\\\/?*\[\]:]/g,'-').replace(/×/g,'x').replace(/₹/g,'Rs').slice(0,31), i = 2;
+  while(wb.SheetNames.some(s=>s.toLowerCase()===n.toLowerCase())) n = n.slice(0,27)+' '+i++;
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = aoa[0].map((_,c)=>({wch:Math.min(45, Math.max(10, ...aoa.slice(0,200).map(r=>String(r[c]??'').length+2)))}));
+  ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:aoa.length-1, c:aoa[0].length-1}})};
+  XLSX.utils.book_append_sheet(wb, ws, n);
+}
+// every claim line with every column
+function detailAoa(rows){
+  const types = [...new Set(rows.flatMap(r=>Object.keys(r.types)))].sort();
+  return [['Month','Emp No','Name','Designation','Department','Division','Team','HQ','State','Reporting Manager','Date of Joining','Status','Claim Code','Submitted','Late','Manager Approval','Manager Approved By','Days to Manager','HO Approval','HO Approved By','Days to HO','TA Claim','Deduction','Addition','TA Final','Km',...types,...LOC_HEADS,'Manager Remarks'],
+    ...rows.map(r=>[mLabel(r.month),r.emp,r.name,r.desig,r.dept,r.division,r.team,r.hq,r.state,r.manager,dmy(r.doj),r.state2,r.code||'',dmy(r.submitted),r.late?'Yes':'',dmy(r.firstDate),r.firstBy,r.d1??'',dmy(r.finalDate),r.finalBy,r.d2??'',
+      r.applied,r.deduction,r.addition,r.total,r.km,...types.map(t=>r.types[t]||0),...LOC_HEADS.map(h=>r.loc[h]||0),r.remarks||''])];
+}
+const tableAoa = t => [t.cols.map(c=>c.h), ...t.rows.map(r=>t.cols.map(c=>c.v(r) ?? ''))];
+function hubData(){
+  const ms = anMonths(), all = ms.flatMap(m => view(m).rows.map(r => ({...r, month:m})));
+  const rows = filtered(all);
+  return {ms, rows, claims: rows.filter(r=>r.status!=='Not Claimed')};
+}
+// one report, or every report when id is empty
+function downloadReport(id, ctx){
+  const c = ctx || hubData();
+  if(!c.ms.length) return toast('Tick at least one month');
+  const list = id ? REPORTS.filter(r=>r[0]===id) : REPORTS;
+  const saved = TABLES, wb = XLSX.utils.book_new();
+  const amt = a => [uniqEmp(a), a.length, sum(a,r=>r.applied), sum(a,r=>r.deduction), sum(a,r=>r.total), sum(a,r=>r.km)];
+  addSheet(wb, 'Info', [['Item','Value'], ['Report', id ? list[0][2] : 'All reports'], ['Months', c.ms.map(mLabel).join(', ')], ...(ctx ? [['Filters from chat', ctx.label]] : [['Team filter', F.team||'All'], ['Status filter', F.status||'All'], ['Search', F.q||'']]),
+    ['Designations', picked().all ? 'Default from Settings' : [...picked().set].join(', ')], ['Prepared', dmy(todayIso())]]);
+  addSheet(wb, 'Month Summary', [['Month','Claimants','Claims','TA Claim','Deduction','TA Final','Km'], ...c.ms.map(m=>[mLabel(m), ...amt(c.claims.filter(r=>r.month===m))])]);
+  list.forEach(rep => {
+    TABLES = []; HEATS = [];
+    rep[4](c);
+    TABLES.forEach(t => addSheet(wb, id ? t.title : rep[2]+(TABLES.length>1 ? ' - '+t.title.split(' wise')[0] : ''), tableAoa(t)));
+    HEATS.forEach(h => addSheet(wb, id ? h[0] : rep[2]+' heat', h[1]));
+  });
+  TABLES = saved;
+  addSheet(wb, 'Claim Detail', detailAoa(c.claims));
+  addSheet(wb, 'All Staff Status', detailAoa(c.rows));
+  XLSX.writeFile(wb, `TA ${id ? list[0][2] : 'All Reports'} detailed ${c.ms.join(' ')}.xlsx`.replace(/[×₹\/]/g,'-'));
+}
+
+// ---------- AI Chat: answers are calculated from the loaded data, on this computer ----------
+let CHAT = [];
+const DIMS = [['team','Team',/\bteams?\b/],['desig','Designation',/\bdesig\w*/],['dept','Department',/\bdep(t|artment)s?\b/],['division','Division',/\bdivisions?\b/],['hq','HQ',/\b(hqs?|headquarters?)\b/],
+  ['manager','Manager',/\bmanagers?\b/],['type','Expense type',/expense ?types?|expense heads?|categor\w*|allowances?/],['month','Month',/month ?wise|by month|monthly|trend|each month/],['emp','Staff',/\b(staff|employees?|persons?|people|who|claimants?)\b/]];
+const METRICS = {applied:'TA Claim', deduction:'Deduction', total:'TA Final', km:'Km'};
+const SAMPLES = ['Analyse this month','Why did claims change?','Send team report in Excel','Team wise claim','Top 10 staff by deduction','Who has not submitted?','Pending approvals by manager','Compare last 2 months by team','Expense type wise amount','Monthly trend of final amount','Late submissions','High claim exceptions'];
+const rx = s => String(s).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const hasWord = (q,v) => new RegExp('(^|[^a-z0-9])'+rx(v)+'($|[^a-z0-9])').test(q);
+
+function askMonths(q){
+  const all = months();
+  const named = all.filter(m => { const i = +m.slice(5)-1, y = m.slice(0,4), n = MON[i].toLowerCase();
+    const full = ['january','february','march','april','may','june','july','august','september','october','november','december'][i];
+    const hit = q.match(new RegExp(`\\b(${full}|${n}${i===8?'|sept':''})\\b[\\s'-]*(\\d{4})?`));
+    return hit && (!hit[2] || hit[2]===y); });
+  if(named.length === 1 && /compare|\bvs\b|versus|increase|decrease|change|difference/.test(q)) return all.slice(Math.max(0,all.indexOf(named[0])-1), all.indexOf(named[0])+1);
+  if(named.length) return named;
+  const n = q.match(/last (\d+) months?/);
+  if(n) return all.slice(-n[1]);
+  if(/all months|trend|month ?wise|monthly|by month|so far|overall/.test(q)) return all;
+  if(/compare|\bvs\b|versus|increase|decrease|change|difference/.test(q)) return all.slice(-2);
+  if(/(previous|prior) month/.test(q)) return all.slice(-2,-1);
+  if(/(this|last|latest|current) month/.test(q)) return all.slice(-1);
+  return all;   // no month named: every uploaded month
+}
+
+function narrow(q, input){
+  let rows = input;
+  const used = [], taken = new Set();
+  // filters: any team / designation / department ... named in the question
+  [['team','Team',r=>teamsOf(r)],['desig','Designation',r=>[r.desig]],['dept','Department',r=>[r.dept]],['division','Division',r=>[r.division]],['hq','HQ',r=>[r.hq]]].forEach(([k,label,get])=>{
+    const vals = [...new Set(rows.flatMap(get))].filter(v => v && String(v).length > 1 && !taken.has(String(v).toLowerCase()) && hasWord(q,v));
+    if(!vals.length) return;
+    vals.forEach(v=>taken.add(String(v).toLowerCase()));
+    rows = rows.filter(r => get(r).some(v=>vals.includes(v))); used.push(label+': '+vals.join(', '));
+  });
+  const mgrs = [...new Set(rows.map(r=>r.manager))].filter(v => v && hasWord(q,v));
+  if(mgrs.length && /under|manager|reporting/.test(q)){ rows = rows.filter(r=>mgrs.includes(r.manager)); used.push('Manager: '+mgrs.join(', ')); }
+  const emps = [...new Set(rows.filter(r => hasWord(q,r.emp) && r.emp.length>2 || String(r.name).length>3 && hasWord(q,r.name)).map(r=>r.emp))];
+  if(emps.length && !(mgrs.length && /under|manager|reporting/.test(q))){ rows = rows.filter(r=>emps.includes(r.emp)); used.push('Staff: '+[...new Set(rows.map(r=>r.name))].join(', ')); }
+  return {rows, used, emps, mgrs};
+}
+
+function answer(question){
+  const q = question.toLowerCase().trim();
+  const namedMonthWords = /\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\b[\s'-]*\d{4}/;
+  const ms = askMonths(q);
+  if(namedMonthWords.test(q) && !askMonths(q).some(m => q.includes(MON[+m.slice(5)-1].toLowerCase()))) return {text:['That month is not uploaded. Uploaded: '+months().map(mLabel).join(', ')]};
+  const {rows, used, emps, mgrs} = narrow(q, ms.flatMap(m => view(m).rows.map(r => ({...r, month:m}))));
+
+  const claims = rows.filter(r=>r.status!=='Not Claimed');
+  const metric = /deduct/.test(q) ? 'deduction' : /\bfinal\b|approved amount|\bnet\b|\bpaid\b|payable/.test(q) ? 'total' : /\bkm\b|kilomet|distance/.test(q) ? 'km' : 'applied';
+  const out = (text, cols, data, chartKey) => ({text, cols, data, chartKey, scope:[ms.map(mLabel).join(', '), ...used].join(' | ')});
+  const staffRows = (list, extra) => out([`${uniqEmp(list)} staff, ${list.length} records.`], [...staffCols.map(c=>({...c})), col('Month',r=>mLabel(r.month)), col('Status',r=>r.state2), ...extra], list);
+  const n = +(q.match(/\b(?:top|bottom|highest|lowest|first)\s+(\d+)/)||[])[1] || 0;
+  const low = /\b(bottom|lowest|least|minimum|smallest)\b/.test(q), ranked = n || low || /\b(top|highest|most|maximum|biggest|largest)\b/.test(q);
+  // "staff" also appears inside other questions, so the more specific groupings win
+  let dim = DIMS.find(d=>d[2].test(q) && !used.some(u=>u.startsWith(d[1]+':')));
+
+  if(!rows.length) return out(['No records for this selection.']);
+  if(/not (yet )?(submit|claim|applied)|non[- ]?submi|defaulter|missing claim/.test(q)) return staffRows(rows.filter(r=>r.state2==='Not Submitted'), []);
+  if(/\blate\b/.test(q)) return staffRows(claims.filter(r=>r.late), [col('Submitted',r=>dmy(r.submitted)), money('TA Claim',r=>r.applied)]);
+  if(/pending|waiting|not approved|returned|unapproved/.test(q)){
+    const list = claims.filter(r=> /returned|unapproved/.test(q) ? r.state2==='Returned' : /\bho\b/.test(q) ? r.state2==='HO Pending' : r.status!=='Final Approval');
+    if(dim && !['emp','month','type'].includes(dim[0])){
+      const d = Object.entries(group(list,r=>r[dim[0]])).map(([k,a])=>({k, n:a.length, amt:sum(a,r=>r.applied)})).sort((a,b)=>b.amt-a.amt);
+      return out([`${list.length} pending claims worth ${rupee(sum(list,r=>r.applied))}.`], [col(dim[1],x=>x.k), money('Pending claims',x=>x.n), money('Amount',x=>x.amt)], d, 'amt');
+    }
+    return staffRows(list, [col('Manager',r=>r.manager), money('TA Claim',r=>r.applied)]);
+  }
+  if(/exception|unusual|abnormal|outlier|suspicious|too high/.test(q)){
+    const av = {}; Object.entries(group(claims,r=>r.desig)).forEach(([k,a])=>av[k]=sum(a,r=>r.applied)/a.length);
+    const list = claims.filter(r=>r.applied > av[r.desig||'(blank)']*1.5);
+    return staffRows(list, [money('TA Claim',r=>r.applied), col('Designation avg',r=>r2(av[r.desig]),{n:true})]);
+  }
+  if(/compare|\bvs\b|versus|increase|decrease|change|difference/.test(q)){
+    if(ms.length < 2) return out(['Two uploaded months are needed to compare.']);
+    const [a,b] = ms.slice(-2), key = dim && !['month','type'].includes(dim[0]) ? dim[0] : 'team', label = dim && key===dim[0] ? dim[1] : 'Team';
+    const d = Object.values(group(claims.filter(r=>r.month===a||r.month===b),r=>r[key])).map(v=>{ const A = sum(v.filter(r=>r.month===a),r=>r[metric]), B = sum(v.filter(r=>r.month===b),r=>r[metric]); return {k:key==='emp'?v[0].emp+' - '+v[0].name:v[0][key]||'(blank)', A, B, ch:r2(B-A), pc:A?share(r2(B-A),A):''}; }).sort((x,y)=>Math.abs(y.ch)-Math.abs(x.ch));
+    const A = sum(d,x=>x.A), B = sum(d,x=>x.B);
+    return out([`${METRICS[metric]} ${B>=A?'rose':'fell'} from ${inr(A)} (${mLabel(a)}) to ${inr(B)} (${mLabel(b)}), ${A?share(r2(B-A),A)+'%':'no base'}.`,
+      d[0] ? `Biggest change: ${d[0].k} (${d[0].ch>0?'+':''}${inr(d[0].ch)}).` : ''], [col(label,x=>x.k), money(mLabel(a),x=>x.A), money(mLabel(b),x=>x.B), money('Change',x=>x.ch), col('Change %',x=>x.pc,{n:true})], d);
+  }
+  if(/how many|number of|count/.test(q)){
+    const d = ms.map(m=>({k:mLabel(m), ...stats(rows.filter(r=>r.month===m))})), s = stats(rows);
+    return out([...d.map(x=>`${x.k}: staff due ${x.staff}, submitted ${x.sub} (${x.pct}%), not submitted ${x.notSub}.`), `Claims: ${claims.length}. Manager pending: ${s.mgr}. HO pending: ${s.ho}. HO approved: ${s.appr}.`]);
+  }
+  const analyse = /analy[sz]|summar|insight|overview|report|how is|how are/.test(q);
+  if(analyse && !dim){
+    const s = stats(rows), teams = sortedPairs(claims,'team',a=>sum(a,r=>r.applied),3), staff = topStaff(claims,r=>r.applied,3), ded = sortedPairs(claims,'team',a=>sum(a,r=>r.deduction),1);
+    const prev = months()[months().indexOf(ms[0])-1];
+    const names = new Set(rows.map(r=>r.emp));
+    const before = ms.length===1 && prev ? sum(view(prev).rows.filter(r=>r.status!=='Not Claimed' && (!used.length || names.has(r.emp))),r=>r.applied) : 0;
+    const text = [`TA Claim ${rupee(s.applied)} from ${uniqEmp(claims)} staff. Deduction ${rupee(s.ded)} (${share(s.ded,s.applied)}%). TA Final ${rupee(s.net)}.`,
+      before ? `${s.applied>=before?'Up':'Down'} ${share(Math.abs(s.applied-before),before)}% against ${mLabel(prev)} (${rupee(before)}).` : '',
+      ...ms.map(m=>{ const x = stats(rows.filter(r=>r.month===m)); return `Submission ${mLabel(m)}: ${x.sub} of ${x.staff} (${x.pct}%). ${x.notSub} not submitted, ${x.late} late.`; }),
+      `Waiting: ${s.mgr} with manager, ${s.ho} with HO, ${s.ret} returned. Amount awaiting approval ${rupee(s.pendingAmt)}.`,
+      teams.length ? 'Top teams: '+teams.map(([k,v])=>`${k} ${rupee(v)}`).join(', ')+'.' : '',
+      staff.length ? 'Top claimants: '+staff.map(([k,v])=>`${k} ${rupee(v)}`).join(', ')+'.' : '',
+      ded[0]?.[1] ? `Highest deduction: ${ded[0][0]} (${rupee(ded[0][1])}).` : ''];
+    const d = Object.entries(group(claims,r=>r.team)).map(([k,a])=>({k, staff:uniqEmp(a), applied:sum(a,r=>r.applied), ded:sum(a,r=>r.deduction), net:sum(a,r=>r.total)})).sort((a,b)=>b.applied-a.applied);
+    return out(text, [col('Team',x=>x.k), col('Staff',x=>x.staff,{n:true}), money('TA Claim',x=>x.applied), money('Deduction',x=>x.ded), money('TA Final',x=>x.net)], d);
+  }
+  if(!dim && ranked) dim = DIMS.find(d=>d[0]==='emp');
+  const average = /average|\bavg\b|per (staff|person|head)/.test(q);
+  if(!dim && !used.length && !average && !/claim|deduct|final|amount|\bkm\b|kilomet|total|expense|spend|\bta\b/.test(q)) return null;   // not understood
+  if(!dim && emps.length === 1) dim = DIMS.find(d=>d[0]==='month');
+  if(!dim){
+    const v = sum(claims,r=>r[metric]);
+    return out([`${METRICS[metric]}: ${inr(v)} from ${uniqEmp(claims)} staff (${claims.length} claims).`, average && claims.length ? `Average per staff: ${inr(r2(v/uniqEmp(claims)))}.` : '']);
+  }
+  if(dim[0]==='type'){
+    const d = typeColumns().map(([k,f])=>({k, v:sum(claims,f)})).filter(x=>x.v).sort((a,b)=>low ? a.v-b.v : b.v-a.v).slice(0, n||undefined);
+    return out([`Claimed amount by expense type${d[0]?`. ${low?'Lowest':'Highest'}: ${d[0].k} (${rupee(d[0].v)})`:''}.`], [col('Expense type',x=>x.k), money('Amount',x=>x.v)], d, 'v');
+  }
+  const [key,label] = dim;
+  const d = Object.values(group(claims,r=>r[key])).map(a=>({k: key==='emp' ? a[0].emp+' - '+a[0].name : key==='month' ? mLabel(a[0].month) : a[0][key]||'(blank)', m:a[0].month, staff:uniqEmp(a), v: average ? r2(sum(a,r=>r[metric])/uniqEmp(a)) : sum(a,r=>r[metric]), applied:sum(a,r=>r.applied), ded:sum(a,r=>r.deduction), net:sum(a,r=>r.total), km:sum(a,r=>r.km)}));
+  d.sort((a,b) => key==='month' && !ranked ? a.m.localeCompare(b.m) : low ? a.v-b.v : b.v-a.v);
+  const top = d.slice(0, n || (ranked ? (/\b(which|who)\b/.test(q) && !/teams|staff|top/.test(q) ? 1 : 10) : d.length));
+  const name = (average?'Average ':'')+METRICS[metric];
+  return out([top[0] ? `${ranked ? (low?'Lowest':'Highest') : 'By '+label.toLowerCase()}: ${key==='month'&&!ranked ? `${top.length} month${top.length>1?'s':''}, latest ${inr(top[top.length-1].v)}` : `${top[0].k} with ${name} ${inr(top[0].v)}`}.` : 'No claims for this selection.'],
+    [col(label,x=>x.k), ...(key==='emp'?[]:[col('Staff',x=>x.staff,{n:true})]), ...(average?[money(name,x=>x.v)]:[]), money('TA Claim',x=>x.applied), money('Deduction',x=>x.ded), money('TA Final',x=>x.net), money('Km',x=>x.km)], top, 'v');
+}
+
+// ---------- real AI: a language model running inside this browser (free, no API key) ----------
+// The model plans the calculations and explains them. All figures are computed by runQuery().
+const WEBLLM_URL = 'https://esm.run/@mlc-ai/web-llm@0.2.89';
+const MODELS = [['Qwen3-4B-q4f16_1-MLC','Qwen3 4B - recommended, about 3.5 GB'],['Qwen3-8B-q4f16_1-MLC','Qwen3 8B - smartest, about 6 GB, strong GPU'],['Llama-3.2-3B-Instruct-q4f16_1-MLC','Llama 3.2 3B - lightest, about 2.3 GB'],['chrome','Chrome built-in AI - no extra library']];
+let LLM = null, LLMSTATE = '', MODEL = MODELS[0][0], BUSY = false;
+try{ MODEL = localStorage.getItem('taModel') || MODEL; }catch(e){}
+
+async function aiStart(){
+  if(LLMSTATE && !LLMSTATE.startsWith('Error')) return;
+  const status = t => { LLMSTATE = t; const el = $('#aistat'); if(el) el.textContent = t; };
+  LLMSTATE = 'Starting…'; if(TAB==='AI Chat') render();
+  try{
+    if(MODEL === 'chrome'){
+      if(!('LanguageModel' in self)) throw new Error('This browser has no built-in AI. Choose a Qwen model.');
+      const base = await LanguageModel.create({ monitor(m){ m.addEventListener('downloadprogress', e => status(`Downloading ${Math.round(e.loaded*100)}%`)); } });
+      LLM = async (messages, schema, onText) => {
+        const s = await base.clone();
+        try{ const out = await s.prompt(messages.map(m=>m.role.toUpperCase()+': '+m.content).join('\n\n'), schema ? {responseConstraint:schema} : {}); onText?.(out); return out; }
+        finally{ s.destroy(); }
+      };
+    }else{
+      if(!navigator.gpu || !await navigator.gpu.requestAdapter()) throw new Error('No WebGPU. Use desktop Chrome or Edge with hardware acceleration on.');
+      const webllm = await import(WEBLLM_URL);
+      const engine = await webllm.CreateMLCEngine(MODEL, { appConfig:{...webllm.prebuiltAppConfig, cacheBackend:'indexeddb'}, initProgressCallback: p => status(p.text) }, { context_window_size: 8192 });
+      LLM = async (messages, schema, onText) => {
+        await engine.resetChat();
+        const stream = await engine.chat.completions.create({ messages, stream:true, temperature: schema ? 0 : 0.3, max_tokens: 900,
+          ...(MODEL.startsWith('Qwen3') ? {extra_body:{enable_thinking:false}} : {}),
+          ...(schema ? {response_format:{type:'json_object', schema:JSON.stringify(schema)}} : {}) });
+        let out = '';
+        for await (const c of stream){ out += c.choices[0]?.delta?.content || ''; onText?.(out); }
+        return out.replace(/<think>[\s\S]*?<\/think>/g,'').trim();
+      };
+    }
+    LLMSTATE = 'ready';
+    try{ localStorage.setItem('taModel', MODEL); }catch(e){}
+  }catch(e){ LLM = null; LLMSTATE = 'Error: '+e.message; }
+  if(TAB==='AI Chat' && !BUSY) render();
+}
+
+// ---------- query engine used by the AI ----------
+const TEXT_FIELDS = ['month','emp','name','desig','dept','division','team','hq','state','manager','status','late','expense_type'];
+const NUM_FIELDS = ['applied','deduction','addition','total','km','days_to_manager','days_to_ho','amount'];
+const SCHEMA = {type:'object', properties:{ queries:{type:'array', maxItems:3, items:{type:'object', properties:{
+    title:{type:'string'}, source:{enum:['claims','all_staff']}, months:{type:'array', items:{type:'string'}},
+    filters:{type:'array', items:{type:'object', properties:{field:{enum:[...TEXT_FIELDS,...NUM_FIELDS]}, op:{enum:['=','!=','>','<','>=','<=','contains']}, value:{type:'string'}}, required:['field','op','value']}},
+    group_by:{type:'array', items:{enum:TEXT_FIELDS}},
+    metrics:{type:'array', items:{type:'object', properties:{op:{enum:['sum','avg','count','count_staff','max','min']}, field:{enum:NUM_FIELDS}}, required:['op','field']}},
+    sort:{enum:['desc','asc']}, limit:{type:'integer'} }, required:['title','source','months','filters','group_by','metrics','sort','limit']}}}, required:['queries']};
+
+function runQuery(spec, allRows){
+  const ms = (spec.months||[]).filter(m => months().includes(m));
+  const useMs = ms.length ? ms : months();
+  let rows = allRows.filter(r => useMs.includes(r.month) && (spec.source === 'all_staff' || r.status !== 'Not Claimed'))
+    .map(r => ({...r, status:r.state2, late:r.late?'yes':'no', days_to_manager:r.d1, days_to_ho:r.d2, amount:r.applied}));
+  const uses = JSON.stringify([spec.filters, spec.group_by, spec.metrics]);
+  if(uses.includes('expense_type')) rows = rows.flatMap(r => Object.entries(r.types).map(([k,v]) => ({...r, expense_type:k, amount:v})));
+  const low = v => String(v ?? '').toLowerCase().trim();
+  (spec.filters||[]).forEach(f => rows = rows.filter(r => {
+    const raw = f.field === 'month' ? r.month+' '+mLabel(r.month) : r[f.field], a = low(raw), b = low(f.value);
+    if(f.op === '>' || f.op === '<' || f.op === '>=' || f.op === '<='){ if(raw == null) return false; const x = +raw, y = num(f.value); return f.op==='>' ? x>y : f.op==='<' ? x<y : f.op==='>=' ? x>=y : x<=y; }
+    const hit = f.op === 'contains' || f.field === 'month' || f.field === 'team' || f.field === 'name' ? a.includes(b) : a === b;
+    return f.op === '!=' ? !hit : hit;
+  }));
+  const by = (spec.group_by||[]).filter(k => TEXT_FIELDS.includes(k));
+  const metrics = (spec.metrics||[]).length ? spec.metrics : [{op:'sum',field:'applied'}];
+  const names = {applied:'TA Claim', deduction:'Deduction', total:'TA Final', km:'Km', addition:'Addition', amount:'Amount', days_to_manager:'Days to manager', days_to_ho:'Days to HO'};
+  const labels = {month:'Month', emp:'Emp No', name:'Name', desig:'Designation', dept:'Department', division:'Division', team:'Team', hq:'HQ', state:'State', manager:'Manager', status:'Status', late:'Late', expense_type:'Expense type'};
+  const calc = (a, m) => {
+    if(m.op === 'count') return a.length;
+    if(m.op === 'count_staff') return uniqEmp(a);
+    const v = a.map(r => r[m.field]).filter(x => x != null).map(Number);
+    if(!v.length) return 0;
+    return r2(m.op === 'avg' ? v.reduce((x,y)=>x+y,0)/v.length : m.op === 'max' ? Math.max(...v) : m.op === 'min' ? Math.min(...v) : v.reduce((x,y)=>x+y,0));
+  };
+  const heads = metrics.map(m => m.op==='count' ? 'Records' : m.op==='count_staff' ? 'Staff' : (m.op==='sum'?'':m.op+' ')+(names[m.field]||m.field));
+  let data = (by.length ? Object.values(group(rows, r => by.map(k=>r[k]).join('\u0001'))) : [rows])
+    .map(a => ({ keys: by.map(k => k==='month' ? mLabel(a[0].month) : String(a[0][k] ?? '')), m: a[0]?.month, v: metrics.map(x => calc(a, x)) }));
+  const chrono = by[0] === 'month';
+  data.sort((a,b) => chrono ? a.m.localeCompare(b.m) : (spec.sort==='asc' ? a.v[0]-b.v[0] : b.v[0]-a.v[0]));
+  const groups = data.length;
+  if(spec.limit > 0) data = data.slice(0, spec.limit);
+  const cols = [...by.map((k,i)=>col(labels[k], r=>r.keys[i])), ...heads.map((h,i)=>col(h, r=>r.v[i], {n:true}))];
+  return { title: spec.title || 'Result', cols, data, groups, matched: rows.length, months: useMs };
+}
+const resultText = r => `### ${r.title} (${r.months.map(mLabel).join(', ')}; ${r.matched} records; ${r.groups} rows${r.data.length>25?', first 25 shown':''})\n`
+  + [r.cols.map(c=>c.h).join('|'), ...r.data.slice(0,25).map(d=>r.cols.map(c=>c.v(d)).join('|'))].join('\n');
+
+async function aiAnswer(question, item, onText){
+  const rows = months().flatMap(m => view(m).rows.map(r => ({...r, month:m})));
+  const list = (f, max=40) => [...new Set(rows.map(f).filter(Boolean))].slice(0,max).join(', ');
+  const history = CHAT.slice(-4,-1).map(c => `Q: ${c.q}\nPlan: ${c.plan||'-'}`).join('\n');
+  const plan = await LLM([{role:'system', content:
+`You plan data queries for a pharma company's sales-staff travel expense (TA) claims. Reply with JSON only.
+Months available (use these codes, empty array = all): ${months().join(', ')}. Latest is ${months().at(-1)}.
+source "claims" = submitted claims. source "all_staff" = includes staff who have not submitted; use it for submission questions.
+Fields: applied=amount claimed, deduction, total=final approved, km. status values: ${list(r=>r.state2)}. late: yes/no.
+To analyse expense types group_by or filter expense_type and sum amount.
+Teams: ${list(r=>r.team)}. Designations: ${list(r=>r.desig)}. Departments: ${list(r=>r.dept,15)}. HQ: ${list(r=>r.hq)}. Managers: ${list(r=>r.manager)}. Expense types: ${allTypes().join(', ')}.
+Use 1 query for a simple question, 2 or 3 for "analyse" or "why" questions (for example monthly trend, then breakdown by team, then by staff). limit 0 = no limit.
+Example: "top 5 staff by deduction last month" -> {"queries":[{"title":"Top 5 by deduction","source":"claims","months":["${months().at(-1)}"],"filters":[],"group_by":["emp","name","team"],"metrics":[{"op":"sum","field":"deduction"},{"op":"sum","field":"applied"}],"sort":"desc","limit":5}]}
+If the question is only a greeting or not about this data, return {"queries":[]}.`},
+    {role:'user', content: (history ? 'Earlier questions, for follow-ups:\n'+history+'\n\n' : '')+'Question: '+question}], SCHEMA);
+  const specs = JSON.parse(plan.slice(plan.indexOf('{'), plan.lastIndexOf('}')+1)).queries || [];
+  item.plan = JSON.stringify(specs).slice(0,600);
+  item.results = specs.slice(0,3).map(s => runQuery(s, rows));
+  const text = await LLM([{role:'system', content:'You are a sharp TA expense analyst. Answer the question directly in plain English. Use only numbers present in the results; never invent or recalculate totals. Amounts are in rupees. Give the answer first, then up to 4 short insights (what stands out, what to check). Keep it under 150 words. No tables, they are already shown to the user.'},
+    {role:'user', content: `Question: ${question}\n\nResults:\n${item.results.map(resultText).join('\n\n') || '(no data query was needed)'}`}], null, onText);
+  item.text = text.replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*\*/g,'').split('\n').filter(x=>x.trim());
+}
+
+// ---------- reports requested in chat ----------
+const REPORT_WORDS = [['var',/variance|month on month/],['slab',/slab/],['out',/exception|outlier|high claim/],['top',/top claim|claimant|ranking/],['teamtype',/team.*(expense|type)|expense.*team/],['work',/work ?type|ex ?hq|outstation/],['km',/\bkm\b|kilomet|travel km/],
+  ['types',/expense ?type|expense mix|expense head/],['ded',/deduction/],['late',/\blate\b/],['tat',/turnaround|approval time/],['age',/pending|ageing|aging/],['comp',/compliance|submission|not submitted|defaulter/],
+  ['mgr',/manager/],['div',/division/],['hq',/\bhq\b|headquarter/],['dept',/department|\bdept/],['desig',/designation/],['team',/team/],['trend',/trend|month ?wise|monthly/]];
+const wantsFile = q => /\b(excel|xlsx|download|export|sheet|report)\b/i.test(q);
+function chatReport(q){
+  const s = q.toLowerCase();
+  if(!wantsFile(s)) return null;
+  // a pointed question gets its own answer as Excel, not a whole report
+  if(!/\breports?\b/.test(s) && /\b(top|bottom|highest|lowest) ?\d+|how many|\bwho\b|\bwhich\b|compare|average/.test(s)) return null;
+  const all = /(all|full|complete|every|detailed) (reports?|data)\b|all reports/.test(s);
+  const id = all ? '' : REPORT_WORDS.find(([,x])=>x.test(s))?.[0];
+  if(id === undefined) return null;
+  const ms = askMonths(s), {rows} = narrow(s, ms.flatMap(m => view(m).rows.map(r => ({...r, month:m}))));
+  const {used} = narrow(s, rows);
+  return {id, name: id ? REPORTS.find(r=>r[0]===id)[2] : 'All reports', ctx:{ms, rows, claims: rows.filter(r=>r.status!=='Not Claimed'), label: used.join(' | ') || 'None'}};
+}
+
+async function ask(question){
+  question = question.trim();
+  if(!question || BUSY) return;
+  BUSY = true;
+  const item = {q:question, text:['Thinking…'], results:[]};
+  CHAT.push(item); render();
+  const live = t => { const el = $('#live'); if(el) el.textContent = t.replace(/<\/?think>/g,'').replace(/\*\*/g,''); };
+  try{
+    const rep = chatReport(question);
+    if(rep){
+      downloadReport(rep.id, rep.ctx);
+      Object.assign(item, {report:rep, text:[`${rep.id ? rep.name+' report' : rep.name} downloaded as Excel (${rep.ctx.ms.map(mLabel).join(', ')}${rep.ctx.label==='None'?'':'; '+rep.ctx.label}).`]});
+    }else{
+      let done = false;
+      if(LLM){
+        try{ await aiAnswer(question, item, live); done = true; }
+        catch(e){ item.note = 'AI could not process this ('+e.message+'). Basic answer shown.'; }
+      }
+      if(!done){
+        const a = answer(question);
+        if(a){ item.text = a.text.filter(Boolean); item.scope = a.scope; item.results = a.data?.length ? [{title:'Result', cols:a.cols, data:a.data}] : []; }
+        else item.text = [LLM ? 'Please rephrase the question.' : 'Basic mode cannot understand this. Load the AI model above.'];
+      }
+      if(wantsFile(question) && item.results.length) chatExcel(CHAT.length-1);
+    }
+  }catch(e){ item.text = ['Could not answer: '+e.message]; }
+  BUSY = false;
+  if(TAB === 'AI Chat'){ render(); window.scrollTo(0, document.body.scrollHeight); $('#cq')?.focus(); }
+}
+function chatExcel(i){
+  const a = CHAT[i], wb = XLSX.utils.book_new();
+  addSheet(wb, 'Answer', [['Item','Value'], ['Question',a.q], ['Scope',a.scope||''], ...a.text.filter(Boolean).map((t,j)=>['Line '+(j+1),t])]);
+  a.results.forEach(r => addSheet(wb, r.title, tableAoa({cols:r.cols, rows:r.data})));
+  XLSX.writeFile(wb, 'TA chat answer.xlsx');
+}
+function chatTable(r){
+  if(!r.data.length) return '<p class="mut">No matching records.</p>';
+  const firstNum = r.cols.findIndex(c=>c.n), keys = r.cols.slice(0, Math.max(0,firstNum));
+  return `<h4>${esc(r.title)}</h4>${firstNum>0 && r.data.length>1 && r.data.length<=20 ? bars(r.cols[firstNum].h, r.data.map(d=>[keys.map(c=>c.v(d)).join(' - '), +r.cols[firstNum].v(d)||0])) : ''}
+    <div class="wrap" style="max-height:300px"><table><thead><tr>${r.cols.map(c=>`<th class="${c.n?'n':''}">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${r.data.slice(0,50).map(d=>`<tr>${r.cols.map(c=>`<td class="${c.n?'n':''}">${c.n && typeof c.v(d)==='number' ? inr(c.v(d)) : esc(c.v(d))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    ${r.data.length>50?`<p class="mut">First 50 of ${r.data.length} rows. The Excel has all.</p>`:''}`;
+}
+VIEWS['AI Chat'] = function(){
+  const ready = LLMSTATE === 'ready', loading = LLMSTATE && !ready && !LLMSTATE.startsWith('Error');
+  const bar = `<div class="card"><div class="bar" style="margin:0"><select data-model="1" ${ready||loading?'disabled':''}>${MODELS.map(([v,l])=>`<option value="${v}" ${v===MODEL?'selected':''}>${l}</option>`).join('')}</select>
+    ${ready ? '<span class="tag g">AI ready - runs on this computer</span>' : `<button class="pri" data-aion="1" ${loading?'disabled':''}>Load AI model</button><span class="tag ${LLMSTATE.startsWith('Error')?'r':'a'}">Basic mode until the model is loaded</span>`}
+    ${CHAT.length?'<button data-chatclear="1">Clear chat</button>':''}</div>${ready?'':`<p class="mut" style="margin:8px 0 0" id="aistat">${esc(LLMSTATE || 'Free, no API key. The model downloads once and is then kept in this browser. Claim data is not sent anywhere.')}</p>`}</div>`;
+  const msgs = CHAT.map((a,i)=>{
+    const wait = BUSY && i===CHAT.length-1;
+    return `<div class="you">${esc(a.q)}</div><div class="card">${a.note?`<p class="tag a">${esc(a.note)}</p>`:''}${a.scope?`<p class="mut">${esc(a.scope)}</p>`:''}
+      <div ${wait?'id="live"':''} class="say">${a.text.map(x=>`<p>${esc(x)}</p>`).join('')}</div>${wait ? '' : a.results.map(chatTable).join('')}
+      ${!wait && (a.results.length || a.report) ? `<p><button data-chatxl="${i}">Download Excel${a.report?' again':''}</button></p>` : ''}</div>`;
+  }).join('');
+  return bar + `<div class="bar">${SAMPLES.map(s=>`<button class="sample" data-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>${msgs}
+    <form id="cf" class="ask"><input id="cq" placeholder="Ask anything about TA, or e.g. 'send deduction report in excel'" autocomplete="off"><button class="pri" ${BUSY?'disabled':''}>Ask</button></form>`;
 };
 function groupCard(g){
   return `<div class="group"><div class="bar"><input class="gname" placeholder="Group name, e.g. Field Staff" value="${esc(g.name)}" maxlength="40"><button data-rmg="1">Remove group</button></div>
@@ -542,7 +1227,7 @@ function render(){
   const noMonth = ['Upload','Settings'].includes(TAB), cmp = TAB === 'Comparison';
   if(!noMonth && !MONTH){ $('#app').innerHTML = '<div class="card">No data yet. Use the Upload tab.</div>'; return; }
   const v = noMonth || cmp ? {rows:[],excluded:[]} : view(MONTH);
-  $('#app').innerHTML = (noMonth || cmp ? '' : monthChips()) + (noMonth ? '' : scopeBar()) + VIEWS[TAB](v.rows, v.excluded);
+  $('#app').innerHTML = (noMonth || cmp || ['Summary','Analysis','Reports Hub','AI Chat'].includes(TAB) ? '' : monthChips()) + (noMonth || TAB==='Summary' || (TAB==='Reports Hub' && !HUB) ? '' : scopeBar()) + VIEWS[TAB](v.rows, v.excluded);
 }
 
 const dlgHead = title => `<div class="bar"><h3 style="margin:0 auto 0 0">${esc(title)}</h3><button onclick="this.closest('dialog').close()">Close</button></div>`;
@@ -557,7 +1242,7 @@ function detail(emp){
   const claim = sum(mine,x=>x.applied), ded = sum(mine,x=>x.deduction), add = sum(mine,x=>x.addition), fin = sum(mine,x=>x.total);
   const hist = DATA.claims.filter(c=>c.emp===emp).sort((a,b)=>a.month.localeCompare(b.month));
   $('#dlg').innerHTML = dlgHead(`${r.name} (${r.emp}) - ${mLabel(MONTH)}`)
-    + `<p class="mut">${esc([r.desig,r.team,r.hq].filter(Boolean).join(' | '))}</p><p>${mine.map(stateTag).join(' ')}</p>`
+    + `<p class="mut">${esc([r.desig, r.doj && 'Joined '+dmy(r.doj), r.team, r.hq].filter(Boolean).join(' | '))}</p><p>${mine.map(stateTag).join(' ')}</p>`
     + amtTable('Type-wise amount', lines.length ? lines : [['No claim this month','']], ['TA Claim', inr(claim)])
     + amtTable('Result', [['TA Claim',inr(claim)],['Deduction',inr(ded)], ...(add?[['Addition',inr(add)]]:[])], ['TA Final', mine.some(x=>isApproved(x.status)) ? inr(fin) : 'Pending'])
     + amtTable('Approval', mine.filter(x=>x.status!=='Not Claimed').flatMap(x=>[['Submitted',dmy(x.submitted)],['Manager approval',dmy(x.firstDate)+' '+esc(x.firstBy)],['HO approval',dmy(x.finalDate)+' '+esc(x.finalBy)], ...(x.remarks?[['Manager remarks',esc(x.remarks)]]:[])]))
@@ -568,7 +1253,8 @@ function typeDetail(type){
   const col2 = typeColumns().find(x=>x[0]===type); if(!col2) return;
   const f = col2[1], list = filtered(view(MONTH).rows).filter(r=>f(r)).sort((a,b)=>f(b)-f(a));
   $('#dlg').innerHTML = dlgHead(`${type} - ${mLabel(MONTH)}`)
-    + amtTable(`${list.length} claims`, list.map(r=>[`${esc(r.emp)} - ${esc(r.name)} <span class="mut">${esc(r.desig)}</span>`, inr(f(r))]), ['Total', inr(sum(list,f))]);
+    + amtTable('By designation', Object.entries(group(list,r=>r.desig)).map(([k,a])=>[esc(k), sum(a,f)]).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,inr(v)]))
+    + amtTable(`${list.length} claims`, list.map(r=>[`${esc(r.emp)} - ${esc(r.name)} <span class="mut">${esc(r.desig)}${r.doj?' · joined '+dmy(r.doj):''}</span>`, inr(f(r))]), ['Total', inr(sum(list,f))]);
   $('#dlg').showModal();
 }
 
@@ -577,7 +1263,8 @@ function exportTable(id){
   const aoa = [t.cols.map(c=>c.h), ...t.rows.map(r=>t.cols.map(c=>c.v(r) ?? ''))];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Report');
-  XLSX.writeFile(wb, `TA ${TAB} ${MONTH}.xlsx`);
+  if(TAB==='Reports Hub') return XLSX.writeFile(wb, `TA ${t.title} ${anMonths().join(' ')}.xlsx`.replace(/[\\/×₹]/g,'-'));
+  XLSX.writeFile(wb, `TA ${TAB} ${TAB==='Analysis' ? (t.title.includes('consolidated') ? 'Consolidated ' : 'Detailed ')+anMonths().join(' ') : MONTH}.xlsx`);
 }
 
 async function readFile(f){
@@ -613,14 +1300,26 @@ async function send(action, body, done){
 }
 
 document.addEventListener('click', e => {
-  if(DD && !e.target.closest('details.dd') && e.target.isConnected){ DD = false; const dd = $('details.dd'); if(dd) dd.open = false; }
+  if(DD && !e.target.closest('details.dd') && e.target.isConnected){ DD = ''; document.querySelectorAll('details.dd').forEach(x=>x.open=false); }
   const el = e.target.closest('button,th,tr.click,summary'); if(!el) return;
-  if(el.tagName === 'SUMMARY'){ DD = !el.parentElement.open; return; }
+  if(el.tagName === 'SUMMARY'){ const box = el.parentElement; DD = box.open ? '' : box.dataset.dd; document.querySelectorAll('details.dd').forEach(x=>{ if(x!==box) x.open=false; }); return; }
   const d = el.dataset;
-  if(d.reup){ REUP = d.reup; TAB = 'Upload'; DD = false; render(); window.scrollTo(0,0); }
+  if(d.cross){ CROSS = !CROSS; render(); }
+  else if(d.print){
+    const old = document.title; document.title = TAB==='Reports Hub' ? `TA ${REPORTS.find(r=>r[0]===HUB)[2]}` : `TA Summary ${mLabel(MONTH)}`;   // becomes the PDF file name
+    window.print(); document.title = old;
+  }
+  else if(d.rep){ HUB = d.rep==='-' ? '' : d.rep; DD = ''; render(); window.scrollTo(0,0); }
+  else if(d.dl !== undefined) downloadReport(d.dl);
+  else if(d.ask) ask(d.ask);
+  else if(d.aion) aiStart();
+  else if(d.chatxl){ const c = CHAT[+d.chatxl]; c.report ? downloadReport(c.report.id, c.report.ctx) : chatExcel(+d.chatxl); }
+  else if(d.chatclear){ if(!BUSY){ CHAT = []; render(); } }
+  else if(d.reup){ REUP = d.reup; TAB = 'Upload'; DD = ''; render(); window.scrollTo(0,0); }
   else if(d.cancel){ REUP = ''; render(); }
-  else if(d.tab){ REUP = ''; TAB = d.tab; Object.assign(F,{q:'',team:'',status:''}); DD = false; render(); }
+  else if(d.tab){ HUB = ''; REUP = ''; TAB = d.tab; Object.assign(F,{q:'',team:'',status:''}); DD = ''; render(); }
   else if(d.month){ MONTH = d.month; render(); }
+  else if(d.amall){ SEL.off = []; saveSel(); render(); }
   else if(d.sort){ const [id,i] = d.sort.split(':').map(Number), t = TABLES[id]; t.dir = t.sort===i ? -t.dir : 1; t.sort = i; $('#t'+id).innerHTML = tableHtml(id); }
   else if(d.xl) exportTable(+d.xl);
   else if(d.emp) detail(d.emp);
@@ -639,7 +1338,8 @@ document.addEventListener('click', e => {
       api('saveSettings', {settings:DATA.settings}).catch(()=>{});
     });
   }
-  else if(d.clear){ SEL = {g:[],d:[]}; DD = false; saveSel(); render(); }
+  else if(d.clearms){ SEL[d.clearms] = []; DD = ''; saveSel(); render(); }
+  else if(d.clear){ SEL = {...SEL, g:[], d:[]}; DD = ''; saveSel(); render(); }
   else if(d.rmg) el.closest('.group').remove();
   else if(el.id === 'addg') $('#groups').insertAdjacentHTML('beforeend', groupCard({name:'',items:[]}));
   else if(el.id === 'save'){
@@ -651,16 +1351,34 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('change', e => {
-  const {sg, sd} = e.target.dataset;
-  if(sg !== undefined || sd !== undefined){
-    const key = sg !== undefined ? 'g' : 'd', val = sg ?? sd, top = $('.menu')?.scrollTop || 0;
-    SEL[key] = e.target.checked ? [...SEL[key], val] : SEL[key].filter(x => x !== val);
+  const {sg, sd, ms, notice} = e.target.dataset;
+  const {am, vw} = e.target.dataset;
+  if(am !== undefined){ SEL.off = e.target.checked ? SEL.off.filter(m => m !== am) : [...SEL.off, am]; saveSel(); render(); return; }
+  if(vw !== undefined){ SEL.vw = e.target.checked ? [...SEL.vw, vw] : SEL.vw.filter(x => x !== vw); saveSel(); render(); return; }
+  if(notice !== undefined){ SEL.notice = e.target.checked; saveSel(); render(); return; }
+  if(ms !== undefined){
+    const top = e.target.closest('.menu').scrollTop, v = e.target.value;
+    SEL[ms] = e.target.checked ? [...SEL[ms], v] : SEL[ms].filter(x => x !== v);
     saveSel(); render();
-    if($('.menu')) $('.menu').scrollTop = top;
+    $(`details[data-dd="${ms}"] .menu`).scrollTop = top;
     return;
   }
+  if(sg !== undefined || sd !== undefined){
+    const key = sg !== undefined ? 'g' : 'd', val = sg ?? sd, top = e.target.closest('.menu')?.scrollTop || 0;
+    SEL[key] = e.target.checked ? [...SEL[key], val] : SEL[key].filter(x => x !== val);
+    saveSel(); render();
+    const menu = $('details[data-dd="d"] .menu'); if(menu) menu.scrollTop = top;
+    return;
+  }
+  if(e.target.dataset.model){ MODEL = e.target.value; LLMSTATE = ''; render(); return; }
+  if(e.target.dataset.jump){ HUB = e.target.value; render(); }
   if(e.target.dataset.f){ F[e.target.dataset.f] = e.target.value; render(); }
+  if(e.target.dataset.sm){ MONTH = e.target.value; render(); }
   if(e.target.dataset.cmp){ CMP[+e.target.dataset.cmp] = e.target.value; render(); }
+});
+document.addEventListener('submit', e => {
+  if(e.target.id !== 'cf') return;
+  e.preventDefault(); ask($('#cq').value);
 });
 document.addEventListener('input', e => {
   if(e.target.id === 'q'){ F.q = e.target.value; const p = e.target.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(p,p); }
