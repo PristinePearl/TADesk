@@ -634,7 +634,7 @@ const VIEWS = {
       : '<p class="mut">None in this selection.</p>'}</div>`;
 
     return `<div class="card pick"><div class="bar"><label class="lbl">MONTH <select data-sm="1">${months().map(m=>`<option value="${m}" ${m===MONTH?'selected':''}>${mLabel(m)}</option>`).join('')}</select></label>
-      <span class="mut" style="margin-right:auto">In the print window choose "Save as PDF".</span><button class="pri" data-print="1">Print / Save as PDF</button></div>
+      <span class="mut" style="margin-right:auto">In the print window choose "Save as PDF".</span><button data-sxl="1">Download Excel</button><button class="pri" data-print="1">Print / Save as PDF</button></div>
       <div class="lbl">DESIGNATION GROUP</div>${scopeBar()}<div class="lbl" style="margin-top:12px">DEPARTMENT</div>${multi('p','Department',deptList,deptSel)}<div class="lbl" style="margin-top:12px">TEAM</div>${multi('t','Team',teamList,teamSel)}
       <div class="scope" style="margin-top:12px"><label class="pill"><input type="checkbox" data-notice="1" ${SEL.notice?'checked':''}>Include notice period staff (${held.length})</label></div>
 </div>
@@ -920,11 +920,11 @@ const REPORTS = [
     return gridOf(pie('Approved net by work type', LOC_HEADS.map(h=>[h,sum(ok,f(h))])), stacked('Work type by designation', LOC_HEADS, Object.entries(by).map(([k,a])=>[k, LOC_HEADS.map(h=>sum(a,f(h)))])))
       + table('Work type by team', [col('Team',g=>g.k), ...LOC_HEADS.map(h=>money(h,g=>sum(g.a,f(h))))], Object.entries(group(ok,r=>r.team)).map(([k,a])=>({k,a})));
   }],
-  ['km','Expense','Travel Km','Kilometres and travel allowance per km', c=>{
-    const ta = r => r.types['Travel Allowance']||0, a = c.claims.filter(r=>r.km>0), rate = v => { const k = sum(v,r=>r.km); return k ? r2(sum(v,ta)/k) : 0; };
-    const d = staffGroups(a).map(g=>({...g, km:sum(g.v,r=>r.km), ta:sum(g.v,ta), rate:rate(g.v)})).sort((x,y)=>y.km-x.km);
-    return gridOf(bars('Km by team', sortedPairs(a,'team',v=>sum(v,r=>r.km))), bars('Travel allowance per km by team ₹', sortedPairs(a,'team',rate)), bars('Top 15 staff by km', d.slice(0,15).map(x=>[x.name,x.km])), line('Total km by month', c.ms.map(mLabel), c.ms.map(m=>sum(a.filter(r=>r.month===m),r=>r.km))))
-      + table('Staff travel', [...staffCols, money('Km',g=>g.km), money('Travel Allowance',g=>g.ta), col('₹ per km',g=>g.rate,{n:true})], d);
+  ['km','Expense','Travel Km','Kilometres and travel allowance', c=>{
+    const ta = r => r.types['Travel Allowance']||0, a = c.claims.filter(r=>r.km>0);
+    const d = staffGroups(a).map(g=>({...g, km:sum(g.v,r=>r.km), ta:sum(g.v,ta)})).sort((x,y)=>y.km-x.km);
+    return gridOf(bars('Km by team', sortedPairs(a,'team',v=>sum(v,r=>r.km))), bars('Top 15 staff by km', d.slice(0,15).map(x=>[x.name,x.km])), line('Total km by month', c.ms.map(mLabel), c.ms.map(m=>sum(a.filter(r=>r.month===m),r=>r.km))))
+      + table('Staff travel', [...staffCols, money('Km',g=>g.km), money('Travel Allowance',g=>g.ta)], d);
   }],
   ['ded','Deduction','Deduction Analysis','Where and how much is being deducted', c=>{
     const ok = c.claims.filter(r=>isApproved(r.status)), pc = a => share(sum(a,r=>r.deduction), sum(a,r=>r.applied));
@@ -1530,6 +1530,43 @@ function typeDetail(type){
   $('#dlg').showModal();
 }
 
+// the Summary as shown on screen, in one sheet, with amounts and percentages as real numbers
+function summaryExcel(){
+  const rep = $('#app .report'); if(!rep) return;
+  const aoa = [], formats = [], clean = e => e ? e.textContent.trim() : '';
+  const cell = (text, c) => {
+    const m = text.match(/^(₹)?(-?[\d,]+(?:\.\d+)?)(%)?$/);
+    if(!m) return text;
+    const n = +m[2].replace(/,/g,'');
+    formats.push({r:aoa.length, c, z: m[3] ? '0.00%' : '[>=10000000]##\\,##\\,##\\,##0;[>=100000]##\\,##\\,##0;##,##0'});
+    return m[3] ? n/100 : n;
+  };
+  aoa.push([clean(rep.querySelector('h2'))], ['Monthly TA Summary'], ['Month', mLabel(MONTH)]);
+  rep.querySelectorAll('.rhead div p b').forEach((b,i) => { if(i) aoa.push([['Designation group','Department','Team','Notice period staff'][i-1], clean(b)]); });
+  aoa.push([]);
+  rep.querySelectorAll('.rk div').forEach(d => { const row = [clean(d.querySelector('span'))]; row.push(cell(clean(d.querySelector('b')),1), clean(d.querySelector('small'))); aoa.push(row); });
+  rep.querySelectorAll('h4').forEach(h => {
+    aoa.push([], [clean(h)]);
+    const box = h.nextElementSibling;
+    if(!box || box.tagName !== 'TABLE') return aoa.push([clean(box)]);
+    [...box.rows].forEach(tr => {
+      const row = [];
+      [...tr.cells].forEach(td => {
+        row.push(td.classList.contains('n') ? cell(clean(td), row.length) : clean(td));
+        for(let i = 1; i < td.colSpan; i++) row.push('');
+      });
+      aoa.push(row);
+    });
+  });
+  aoa.push([], [clean(rep.lastElementChild)]);
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  formats.forEach(f => { const x = ws[XLSX.utils.encode_cell(f)]; if(x) x.z = f.z; });
+  ws['!cols'] = [34,24,16,16,16,14,16].map(wch => ({wch}));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Summary');
+  XLSX.writeFile(wb, `TA Summary ${mLabel(MONTH)}.xlsx`);
+}
+
 function exportTable(id){
   const t = TABLES[id];
   const aoa = [t.cols.map(c=>c.h), ...t.rows.map(r=>t.cols.map(c=>c.v(r) ?? ''))];
@@ -1576,10 +1613,11 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button,th,tr.click,summary'); if(!el) return;
   if(el.tagName === 'SUMMARY'){ const box = el.parentElement; DD = box.open ? '' : box.dataset.dd; document.querySelectorAll('details.dd').forEach(x=>{ if(x!==box) x.open=false; }); return; }
   const d = el.dataset;
-  if((d.ask || d.retry || d.dl !== undefined || d.xl || d.print || el.id === 'chk') && notReady()) return;
+  if((d.ask || d.retry || d.dl !== undefined || d.xl || d.sxl || d.print || el.id === 'chk') && notReady()) return;
   if(d.grp){ OPEN = OPEN === d.grp ? '' : d.grp; drawNav(OPEN); }
   else if(d.copy) copyAnswer(CHAT[+d.copy]);
   else if(d.retry){ if(!BUSY) ask(CHAT[+d.retry].q); }
+  else if(d.sxl) summaryExcel();
   else if(d.cross){ CROSS = !CROSS; render(); }
   else if(d.print){
     const old = document.title; document.title = TAB==='Reports Hub' ? `TA ${REPORTS.find(r=>r[0]===HUB)[2]}` : `TA Summary ${mLabel(MONTH)}`;   // becomes the PDF file name
