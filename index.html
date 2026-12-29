@@ -221,6 +221,13 @@ nav .grp.has{color:#fff;font-weight:700}
 #app .report tfoot td{background:#f8f9fd}
 #app .report tr.tt td{background:var(--pri2)}
 }
+/* ---- loading ---- */
+.busy::before{content:"";display:inline-block;width:13px;height:13px;margin-right:8px;vertical-align:-2px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:turn .7s linear infinite}
+.loader{display:grid;justify-items:center;gap:26px;padding:12vh 16px;color:var(--mut);font-weight:600}
+.puzzle{width:110px;height:110px;overflow:visible}
+.puzzle path{stroke:var(--bg);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:piece 2.2s cubic-bezier(.6,-.3,.3,1.3) infinite;animation-delay:var(--d)}
+@keyframes piece{0%,100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:.25}35%,70%{transform:none;opacity:1}}
+@keyframes turn{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -416,7 +423,7 @@ const ICONS = {
   'Settings':'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>' };
 const TABS = ['AI Chat','Reports Hub','Summary','Status','Expense Report','Expense Types','Approvals','Analysis','Comparison','Data Checks','Resigned','Visit Upload','Visit Discrepancies','Upload','Settings'];
 
-function toast(m, ms=4000){ const e = $('#msg'); e.textContent = m; e.style.display = 'block'; clearTimeout(e.t); e.t = setTimeout(()=>e.style.display='none', ms); }
+function toast(m, ms=4000){ const e = $('#msg'); e.textContent = m; e.classList.toggle('busy', m.endsWith('…')); e.style.display = 'block'; clearTimeout(e.t); e.t = setTimeout(()=>e.style.display='none', ms); }
 
 async function api(action, body={}){
   if(!/^https:\/\/script\.google\.com\//.test(API_URL)) throw new Error('Add your Apps Script web app URL in the HTML file (API_URL).');
@@ -485,22 +492,26 @@ const RECENT = 3;
 let PARTIAL = false;
 const notReady = () => { if(PARTIAL) toast('Older months are still loading. If this stays, press Refresh.'); return PARTIAL; };
 async function load(fresh){
-  $('#app').innerHTML = '<div class="card">Loading…</div>';
+  $('#app').innerHTML = loading('Loading TA data…');
+  $('#reload').classList.add('busy'); $('#reload').disabled = true;
   try{ apply(await api('init', {recent:RECENT, fresh:!!fresh})); sessionStorage.setItem('taKey', KEY); if(!DATA.claims.length) TAB = 'Upload'; render(); }
   catch(e){ return login(e.message); }
+  finally{ $('#reload').classList.remove('busy'); $('#reload').disabled = false; }
   if(PARTIAL) loadOlder();
 }
 async function loadOlder(){
   const d = DATA;
   $('#sync').textContent = 'Loading older months…';
+  $('#sync').classList.add('busy');
   try{
     const old = await api('older', {recent:RECENT});
-    if(DATA !== d) return;   // replaced by a newer load
+    if(DATA !== d) return $('#sync').classList.remove('busy');   // replaced by a newer load
     d.claims = old.claims.concat(d.claims); d.older = false;
     const typed = $('#cq')?.value;
     apply(d);
     if(!BUSY && !['Upload','Settings'].includes(TAB)){ render(); if(typed) $('#cq').value = typed; }
   }catch(e){ if(DATA === d) $('#sync').textContent = 'Older months did not load. Press Refresh.'; }
+  $('#sync').classList.remove('busy');
 }
 
 function login(err){
@@ -511,6 +522,13 @@ function login(err){
 }
 
 // ---------- shared UI ----------
+// jigsaw pieces that fly together while data is on the way
+const PIECES = [
+  ['M0 0H50V18A9 9 0 1 1 50 32V50H32A9 9 0 1 0 18 50H0Z', '#1d4ed8', -26, -26, -45],
+  ['M50 0H100V50H82A9 9 0 1 1 68 50H50V32A9 9 0 1 0 50 18Z', '#0d9488', 26, -26, 45],
+  ['M100 50V100H50V82A9 9 0 1 1 50 68V50H68A9 9 0 1 0 82 50Z', '#f59e0b', 26, 26, -45],
+  ['M0 50H18A9 9 0 1 1 32 50H50V68A9 9 0 1 0 50 82V100H0Z', '#8b5cf6', -26, 26, 45]];
+const loading = text => `<div class="loader" role="status"><svg class="puzzle" viewBox="0 0 100 100" aria-hidden="true">${PIECES.map(([d,fill,x,y,r],i) => `<path d="${d}" fill="${fill}" style="--x:${x}px;--y:${y}px;--r:${r}deg;--d:${i*.12}s"/>`).join('')}</svg><span>${esc(text)}</span></div>`;
 let TABLES = [];
 // cols: {h: header, v: value fn, n: numeric, f: cell html fn, sum: show total}
 function table(title, cols, rows, opts={}){
@@ -962,9 +980,31 @@ const REPORTS = [
   }]
 ];
 
+const REP_ICONS = {
+  trend:'<path d="M3 3v18h18M7 15l4-5 3 3 6-7"/>',
+  team:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3.5 3.5 0 0 1 0 7M18 15c2 1 3 3 3 5"/>',
+  desig:'<rect x="4" y="4" width="16" height="17" rx="3"/><circle cx="12" cy="11" r="2.5"/><path d="M8 18c1-4 7-4 8 0M9 4V2h6v2"/>',
+  dept:'<path d="M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"/>',
+  hq:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  div:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',
+  mgr:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7 2 0 3 .5 4 1M14 18l3 3 5-6"/>',
+  top:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 21h8M9 18h6"/>',
+  slab:'<path d="M3 21h18M5 21v-4h4v4M10 21v-9h4v9M15 21V6h4v15"/>',
+  var:'<path d="M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4"/>',
+  out:'<path d="M12 3l9 17H3zM12 10v4M12 17h.01"/>',
+  types:'<path d="M11 4a9 9 0 1 0 9 9h-9zM15 3v6h6a6 6 0 0 0-6-6z"/>',
+  teamtype:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+  work:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V4h6v3M3 13h18"/>',
+  km:'<circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M9 18h7a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7"/>',
+  ded:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+  comp:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/>',
+  late:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v3M12 19h.01"/>',
+  tat:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/>',
+  age:'<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>' };
+
 VIEWS['Reports Hub'] = function(){
   const rep = REPORTS.find(r=>r[0]===HUB);
-  if(!rep) return `<div class="bar"><button class="pri" data-dl="">Download all reports (detailed Excel)</button><span class="mut">Uses the months and designations last selected.</span></div>` + Object.entries(group(REPORTS,r=>r[1])).map(([cat,a])=>`<h4>${esc(cat)}</h4><div class="hub">${a.map(([id,,name,desc])=>`<button data-rep="${id}"><b>${esc(name)}</b><span class="mut">${esc(desc)}</span></button>`).join('')}</div>`).join('');
+  if(!rep) return `<div class="bar"><button class="pri" data-dl="">Download all reports (detailed Excel)</button><span class="mut">Uses the months and designations last selected.</span></div>` + Object.entries(group(REPORTS,r=>r[1])).map(([cat,a])=>`<h4>${esc(cat)}</h4><div class="hub">${a.map(([id,,name,desc])=>`<button data-rep="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${REP_ICONS[id]||''}</svg><b>${esc(name)}</b><span class="mut">${esc(desc)}</span></button>`).join('')}</div>`).join('');
   const ms = anMonths();
   const head = `<div class="bar"><button data-rep="-">&#8592; All reports</button><select data-jump="1">${REPORTS.map(r=>`<option value="${r[0]}" ${r[0]===HUB?'selected':''}>${esc(r[1]+' - '+r[2])}</option>`).join('')}</select><button class="pri" data-dl="${HUB}">Download detailed Excel</button><button data-print="1">Print / Save as PDF</button></div>
     <div class="scope"><span class="lbl">MONTHS</span>${months().map(m=>`<label class="pill"><input type="checkbox" data-am="${m}" ${ms.includes(m)?'checked':''}>${mLabel(m)}</label>`).join('')}<button data-amall="1">All months</button></div>`;
@@ -1413,7 +1453,7 @@ function visitView(report){
     <input type="file" id="vfile" accept=".csv,.xlsx,.xls">${VIS_NEW ? `<p><b>${mLabel(VIS_NEW.month)}</b>: ${inr(VIS_NEW.records)} rows, ${new Set(VIS_NEW.rows.map(r=>r.emp)).size} staff, ${inr(VIS_NEW.rows.length)} field days. <button class="pri" id="vsave">${VIS?.months.includes(VIS_NEW.month)?'Replace month':'Save month'}</button></p>` : ''}</div>`;
   const top = report ? '' : upload;
   if(VIS_ERR) return top + `<div class="card"><p class="tag r">${esc(VIS_ERR)}</p> <button id="vreload">Try again</button></div>`;
-  if(!VIS){ if(!VIS_BUSY) loadVisits(); return top + '<div class="card">Loading visits…</div>'; }
+  if(!VIS){ if(!VIS_BUSY) loadVisits(); return top + loading('Loading visits…'); }
   if(!VIS.month) return report ? '<div class="card">No visit data yet. Use Visit Upload.</div>' : upload;
   const pick = `<div class="bar"><label>Month <select id="vmonth">${VIS.months.map(m=>`<option value="${m}" ${m===VIS.month?'selected':''}>${mLabel(m)}</option>`).join('')}</select></label><button id="vdel">Delete this month</button></div>`;
   if(!report) return upload + pick + `<div class="card">${mLabel(VIS.month)}: ${inr(VIS.rows.length)} field days saved. <button class="pri" data-tab="Visit Discrepancies">View discrepancies</button></div>`;
@@ -1587,6 +1627,8 @@ async function readFile(f){
 async function checkFiles(){
   const month = $('#um').value, f1 = $('#f1').files[0], f2 = $('#f2').files[0];
   if(!month || !f1 || !f2) return toast('Choose the month and both files');
+  $('#prev').innerHTML = '<p class="busy mut">Checking files…</p>'; $('#chk').disabled = true;
+  await new Promise(r => setTimeout(r, 50));   // let the spinner appear before the files are parsed
   try{
     const built = buildRows(await readFile(f1), await readFile(f2));
     const other = built.rows.filter(r => r.start && r.start.slice(0,7) !== month);
@@ -1601,6 +1643,7 @@ async function checkFiles(){
       ${old.length?`<p class="tag a">${mLabel(month)} already has data. Saving replaces it.</p>${changes(old, built.rows)}`:''}
       <p><button class="pri" id="commit">${old.length?'Replace':'Save'} ${mLabel(month)}</button></p>`;
   }catch(e){ $('#prev').innerHTML = `<p class="tag r">${esc(e.message)}</p>`; }
+  $('#chk').disabled = false;
 }
 
 async function send(action, body, done){
