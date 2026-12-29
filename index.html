@@ -113,10 +113,11 @@ h4{margin:14px 0 6px}
 .rk span,.rk small{display:block;color:var(--mut)}.rk b{font-size:15pt}
 .rcols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .report table{white-space:normal}
+.report td.n,.report th.n,.report tfoot td,.report tr.tt td{white-space:nowrap}
 .report th,.report td{padding:4px 6px;position:static;cursor:default;font-size:10pt;text-transform:none;letter-spacing:0}
 .report tbody tr:hover{background:none}
 .report tfoot{display:table-row-group}
-.report tr.sub td{font-weight:700;background:var(--pri2)}
+.report tr.tt td{font-weight:700;background:var(--pri2)}
 @media(max-width:820px){.rcols{grid-template-columns:1fr}.report{padding:14px;overflow:auto}}
 @page{size:A4;margin:9mm}
 @media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}#msg{display:none!important}
@@ -218,7 +219,7 @@ nav .grp.has{color:#fff;font-weight:700}
 #app .report td{background:transparent;color:var(--ink)}
 #app .report tbody tr{background:transparent}
 #app .report tfoot td{background:#f8f9fd}
-#app .report tr.sub td{background:var(--pri2)}
+#app .report tr.tt td{background:var(--pri2)}
 }
 </style>
 </head>
@@ -372,7 +373,9 @@ function monthView(data, month, cfg){
       firstBy:'', finalBy:'', types:{}, loc:{}, srAmount:0 }));
   });
   const on = new Set(cfg.designations);
-  return { rows: rows.filter(r => on.has(r.desig) && r.state2 !== 'Resigned' /* resigned, no claim: Resigned tab only */), excluded: rows.filter(r => !on.has(r.desig) && r.status !== 'Not Claimed') };
+  // resigned staff never appear in reports, with or without a claim: they are listed on the Resigned tab
+  const live = cfg.withResigned ? rows : rows.filter(r => !r.resigned);
+  return { rows: live.filter(r => on.has(r.desig)), excluded: live.filter(r => !on.has(r.desig) && r.status !== 'Not Claimed') };
 }
 function dueDate(month, day){
   let [y,m] = month.split('-').map(Number); m++; if(m > 12){ m = 1; y++; }
@@ -424,6 +427,7 @@ async function api(action, body={}){
   return j.data;
 }
 
+const resignedSet = () => new Set(DATA.manpower.filter(m => resigned(m.dor)).map(m => empKey(m.emp)));
 const allTypes = () => [...new Set([...DATA.claims.flatMap(c => Object.keys(c.types)), ...(DATA.settings.knownTypes||[])])];
 function desigMap(){ const mp = {}; DATA.manpower.forEach(m => mp[empKey(m.emp)] = m); return c => desigOf(mp[c.emp]); }
 const defaultDesigs = () => [...new Set(DATA.claims.map(desigMap()))].filter(d => !/test/i.test(d));
@@ -457,7 +461,7 @@ const anMonths = () => months().filter(m => !SEL.off.includes(m));
 function scopeBar(){
   const c = cfg(), p = picked();
   const list = allDesigs(), nd = SEL.d.filter(d => list.includes(d)).length;
-  const inMonth = TAB === 'Comparison' ? null : group((['Analysis','Reports Hub'].includes(TAB) ? anMonths() : [MONTH]).flatMap(m => monthView(DATA, m, {...c, designations:list}).rows), r => r.desig);
+  const inMonth = TAB === 'Comparison' ? null : group((['Analysis','Reports Hub'].includes(TAB) ? anMonths() : [MONTH]).flatMap(m => monthView(DATA, m, {...c, designations:list, withResigned:TAB==='Resigned'}).rows), r => r.desig);
   return `<div class="scope"><span class="lbl">SHOW</span>${c.groups.map(g => `<label class="pill" title="${esc(g.items.join(', '))}"><input type="checkbox" data-sg="${esc(g.name)}" ${SEL.g.includes(g.name)?'checked':''}>${esc(g.name)}</label>`).join('')}
     <details class="dd" data-dd="d" ${DD==='d'?'open':''}><summary>Designations${nd ? ` (${nd})` : ''}</summary><div class="menu">${list.map(d => `<label><input type="checkbox" data-sd="${esc(d)}" ${SEL.d.includes(d)?'checked':''}><span style="flex:1">${esc(d)}${c.designations.includes(d)?'':' <span class="mut">(off by default)</span>'}</span>${inMonth ? `<span class="mut">${new Set((inMonth[d]||[]).map(r=>r.emp)).size}</span>` : ''}</label>`).join('')}</div></details>
     ${p.all ? '<span class="mut">Default designations from Settings</span>' : '<button data-clear="1">Clear selection</button>'}
@@ -589,7 +593,7 @@ const VIEWS = {
     const deptList = [...new Set(DATA.manpower.filter(m=>!resigned(m.dor)).map(m=>m.dept||'No department'))].sort();
     const deptSel = SEL.p.filter(d => deptList.includes(d));
     const inScope = r => inTeam(r) && (!deptSel.length || deptSel.includes(r.dept));
-    const monthRows = m => view(m).rows.filter(r => !r.resigned && (SEL.notice || !r.notice) && inScope(r));
+    const monthRows = m => view(m).rows.filter(r => (SEL.notice || !r.notice) && inScope(r));
     const rows = monthRows(MONTH), s = stats(rows);
     const last3 = [-2,-1,0].map(n => { const m = shiftMonth(MONTH,n); return { m, s: months().includes(m) ? stats(monthRows(m)) : null }; });
     const q = last3[1].s, prevM = last3[1].m;
@@ -606,11 +610,11 @@ const VIEWS = {
     const line = (cls, cells) => `<tr class="${cls}">${cells.map((v,i)=>`<td class="${i>1?'n':''}">${v}</td>`).join('')}</tr>`;
     const teamRows = byClaim(group(rows,r=>r.team)).map(team => {
       const parts = byClaim(group(team.v,r=>r.desig)).filter(d => d.t.staff || d.t.applied);
-      return parts.map(d => line('', [esc(team.k), esc(d.k), ...money(d.t)])).join('')
-        + (parts.length > 1 ? line('sub', [esc(team.k), 'Team total', ...money(team.t)]) : '');
+      return parts.map((d,i) => line('', [i ? '' : esc(team.k), esc(d.k), ...money(d.t)])).join('')
+        + (parts.length > 1 ? `<tr class="tt"><td colspan="2">Team total</td>${money(team.t).map(v=>`<td class="n">${v}</td>`).join('')}</tr>` : '');
     }).join('');
     const combined = `<table><thead><tr>${['Team','Designation','Staff','TA Claim','Deduction','Deduction %','TA Final'].map((h,i)=>`<th class="${i>1?'n':''}">${h}</th>`).join('')}</tr></thead>
-      <tbody>${teamRows}</tbody><tfoot>${line('', ['Grand total','', ...money(s)])}</tfoot></table>`;
+      <tbody>${teamRows}</tbody><tfoot><tr><td colspan="2">Grand total</td>${money(s).map(v=>`<td class="n">${v}</td>`).join('')}</tr></tfoot></table>`;
     const measures = [['Staff due',t=>t.staff],['TA Claim',t=>rs(t.applied)],['Avg TA Claim per claimant',t=>t.sub ? rs(t.applied/t.sub) : '-'],['Deduction',t=>rs(t.ded)],['Deduction % of claim',t=>pct(t.ded,t.applied)],['TA Final',t=>rs(t.net)]];
 
     const groups = c.groups.filter(g => SEL.g.includes(g.name)).map(g => g.name);
@@ -620,14 +624,20 @@ const VIEWS = {
     const deptText = !deptSel.length ? 'All departments' : deptSel.length > 6 ? `${deptSel.length} selected departments` : deptSel.join(', ');
     const multi = (key, label, list, sel) => `<div class="scope"><details class="dd" data-dd="${key}" ${DD===key?'open':''}><summary>${label}s${sel.length?` (${sel.length})`:''}</summary><div class="menu">${list.map(v=>`<label><input type="checkbox" data-ms="${key}" value="${esc(v)}" ${sel.includes(v)?'checked':''}><span>${esc(v)}</span></label>`).join('') || `<span class="mut">No ${label.toLowerCase()}s found in manpower.</span>`}</div></details>
       ${sel.length ? `<button data-clearms="${key}">Clear ${label.toLowerCase()}s</button>` : `<span class="mut">All ${label.toLowerCase()}s</span>`}</div>`;
-    const left = view(MONTH).rows.filter(r => r.resigned && r.status!=='Not Claimed' && inScope(r));
     const held = view(MONTH).rows.filter(r => r.notice && inScope(r));
+
+    // notice period staff, listed beside Pending action when they are included
+    const noticeList = Object.values(group(rows.filter(r=>r.notice), r=>r.emp)).sort((a,b)=>String(a[0].name).localeCompare(String(b[0].name)));
+    const finalOf = a => a.some(r=>isApproved(r.status)) ? rs(sum(a,r=>r.total)) : a.some(r=>r.status!=='Not Claimed') ? 'Pending' : 'Not submitted';
+    const noticeBox = !SEL.notice ? '' : `<div><h4>Notice period staff</h4>${noticeList.length
+      ? tbl(['Staff','TA Final'], noticeList.map(a=>[esc(a[0].name), finalOf(a)]), ['Total', rs(sum(noticeList.flat(),r=>r.total))])
+      : '<p class="mut">None in this selection.</p>'}</div>`;
 
     return `<div class="card pick"><div class="bar"><label class="lbl">MONTH <select data-sm="1">${months().map(m=>`<option value="${m}" ${m===MONTH?'selected':''}>${mLabel(m)}</option>`).join('')}</select></label>
       <span class="mut" style="margin-right:auto">In the print window choose "Save as PDF".</span><button class="pri" data-print="1">Print / Save as PDF</button></div>
       <div class="lbl">DESIGNATION GROUP</div>${scopeBar()}<div class="lbl" style="margin-top:12px">DEPARTMENT</div>${multi('p','Department',deptList,deptSel)}<div class="lbl" style="margin-top:12px">TEAM</div>${multi('t','Team',teamList,teamSel)}
       <div class="scope" style="margin-top:12px"><label class="pill"><input type="checkbox" data-notice="1" ${SEL.notice?'checked':''}>Include notice period staff (${held.length})</label></div>
-      ${left.length?`<p class="mut">Left out of this summary: ${left.length} resigned staff with a claim (₹${inr(sum(left,r=>r.applied))}).</p>`:''}</div>
+</div>
     <div class="report">
       <div class="rhead"><div><h2>Pristine Pearl Pharma Pvt Ltd</h2><p>Monthly TA Summary</p><p>Month: <b>${mLabel(MONTH)}</b><br>Designation group: <b>${esc(chosen)}</b><br>Department: <b>${esc(deptText)}</b><br>Team: <b>${esc(teamText)}</b><br>Notice period staff: <b>${SEL.notice?'Included':'Not included'}</b></p></div>
         <p class="mut">Prepared ${dmy(new Date().toLocaleDateString('en-CA'))}</p></div>
@@ -635,7 +645,7 @@ const VIEWS = {
         ${card('Submitted', `${s.sub} of ${s.staff}`, `<small>${s.pct}% of staff due</small>`)}${card('Not submitted', s.notSub, delta(s.notSub, q?.notSub, String))}${card('HO approved', s.appr, `<small>${rs(s.hoNet)}</small>`)}</div>
       <h4>Team and designation wise summary</h4>${combined}
       <h4>Last 3 months comparison</h4>${tbl(['Measure', ...last3.map(x=>mLabel(x.m))], measures.map(([k,f])=>[k, ...last3.map(x=>x.s?f(x.s):'<span class="mut">Not uploaded</span>')]))}
-      <div class="rcols"><div><h4>Pending action</h4>${tbl(['Item','Count','Amount'], [['Not submitted', s.notSub, '-'], ['Manager approval pending / returned', mgrWait.length, rs(sum(mgrWait,r=>r.applied))], ['HO approval pending', hoWait.length, rs(sum(hoWait,r=>r.total))], ['Late submissions (after '+dmy(dueDate(MONTH,c.dueDay))+')', s.late, '-']])}</div></div>
+      <div class="rcols"><div><h4>Pending action</h4>${tbl(['Item','Count','Amount'], [['Not submitted', s.notSub, '-'], ['Manager approval pending / returned', mgrWait.length, rs(sum(mgrWait,r=>r.applied))], ['HO approval pending', hoWait.length, rs(sum(hoWait,r=>r.total))], ['Late submissions (after '+dmy(dueDate(MONTH,c.dueDay))+')', s.late, '-']])}</div>${noticeBox}</div>
       <p class="mut">Excludes resigned${SEL.notice?'':' and notice period'} staff. TA Final includes claims awaiting HO, not those awaiting the manager. Additions: ${rs(s.add)}.</p>
     </div>`;
   },
@@ -735,17 +745,17 @@ const VIEWS = {
     const u = DATA.uploads.find(u=>u.month===MONTH) || {notes:{}};
     const list = (title,a) => `<div class="card"><h3>${title} (${a.length})</h3>${a.length?`<div class="wrap" style="max-height:240px">${a.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:'<span class="mut">None</span>'}</div>`;
     const t = r => `${r.emp} ${r.name} (${r.desig})`;
+    const gone = resignedSet(), notes = k => (u.notes[k]||[]).filter(x => !gone.has(x.split(/[ :]/)[0]));   // each note starts with the emp no
     return `<p class="mut">Last upload: ${esc(u.uploadedAt||'-')}, ${u.rows||0} rows</p><div class="grid">`
       + list('Claims hidden by designation settings', excluded.map(r=>`${t(r)}: ₹${inr(r.applied)}`))
       + list('In reports but not in manpower', rows.filter(r=>!r.inMp).map(t))
-      + list('Resigned staff who have a claim', rows.filter(r=>r.resigned && r.status!=='Not Claimed').map(r=>`${t(r)}: resigned ${r.dor}`))
       + list('Inactive in claim report, no resignation date in manpower', rows.filter(r=>r.userStatus==='Inactive'&&!r.resigned).map(t))
       + list('Claim amount differs between the two reports', rows.filter(r=>r.srAmount && Math.abs(r.srAmount-r.applied)>1).map(r=>`${t(r)}: ₹${r.applied} vs ₹${r.srAmount}`))
       + list('HO approved but no HO date', rows.filter(r=>r.state2==='HO Approved'&&!r.finalDate).map(t))
-      + list('Claim in expense report, missing in status report', u.notes.noStatus||[])
-      + list('Claim in status report, not in expense report', u.notes.unmatched||[])
-      + list('Expense types do not add up to claimed amount', u.notes.typeMismatch||[])
-      + list('Claim period outside the selected month', u.notes.otherMonth||[])
+      + list('Claim in expense report, missing in status report', notes('noStatus'))
+      + list('Claim in status report, not in expense report', notes('unmatched'))
+      + list('Expense types do not add up to claimed amount', notes('typeMismatch'))
+      + list('Claim period outside the selected month', notes('otherMonth'))
       + '</div>';
   },
   'Resigned'(){
@@ -1385,7 +1395,8 @@ function visitReport(){
     s.claim = (s.claim||0) + c.applied; s.status = c.status;
     Object.entries(c.loc).forEach(([k,v]) => s.loc[k] = (s.loc[k]||0) + v);
   });
-  return Object.values(staff).map(s => {
+  const gone = resignedSet();
+  return Object.values(staff).filter(s => !gone.has(s.emp)).map(s => {
     const issues = [];
     if(s.claim > 0 && !s.days) issues.push('TA claimed but no doctor visits');
     if(s.days && s.claim === null) issues.push('Visits recorded but no TA claim');
@@ -1494,7 +1505,7 @@ function profileHtml(hist){
     + head('Deduction history') + (cut.length ? `<div class="wrap" style="max-height:220px"><table><thead><tr><th>Month</th><th class="n">Claimed</th><th class="n">Deducted</th><th>Remarks</th></tr></thead><tbody>${cut.map(x=>`<tr><td>${mLabel(x.m)}</td><td class="n">${inr(x.claim)}</td><td class="n">${inr(x.ded)}</td><td style="white-space:normal">${esc(x.why)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">No deductions so far.</p>');
 }
 function detail(emp){
-  const mine = monthView(DATA,MONTH,{...cfg(), designations:allDesigs()}).rows.filter(x=>x.emp===emp); if(!mine.length) return;
+  const mine = monthView(DATA,MONTH,{...cfg(), designations:allDesigs(), withResigned:true}).rows.filter(x=>x.emp===emp); if(!mine.length) return;
   const r = mine[0], others = new Set(cfg().others);
   const amt = {}; mine.forEach(x => Object.entries(x.types).forEach(([k,v]) => amt[k] = r2((amt[k]||0)+v)));
   const lines = Object.entries(amt).filter(([k])=>!others.has(k)).map(([k,v])=>[esc(k),inr(v)]);
