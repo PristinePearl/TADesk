@@ -71,6 +71,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 tbody tr:hover{background:var(--pri2)}
 tr.click{cursor:pointer}
 tfoot td{font-weight:700;background:#f8f9fd;position:sticky;bottom:0}
+thead.top{position:sticky;top:0;z-index:1}thead.top th{position:static}thead.top td{font-weight:700;background:var(--pri2)}
 .tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11.5px;font-weight:600;background:#f2f4f7;color:#475467}
 .g{background:#ecfdf3;color:var(--ok)}.a{background:#fffaeb;color:var(--warn)}.r{background:#fef3f2;color:var(--bad)}
 .hb{display:grid;grid-template-columns:170px 1fr 100px;gap:10px;align-items:center;margin:8px 0}
@@ -98,6 +99,7 @@ tfoot td{font-weight:700;background:#f8f9fd;position:sticky;bottom:0}
 .checks .pill{margin:0 6px 8px 0}
 .group{border:1px dashed #cdd3e4;border-radius:14px;padding:12px;margin-bottom:10px}
 .group .bar input{min-width:240px;font-weight:600}
+.rgn{border:1px dashed var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.rgn .rname{font-weight:600}.rgn .pill{margin:0 6px 6px 0}
 #msg{position:fixed;bottom:18px;right:18px;background:#101828;color:#fff;padding:11px 17px;border-radius:12px;display:none;z-index:20;max-width:420px}
 dialog{border:0;border-radius:18px;padding:22px;width:min(760px,94vw);max-height:90vh;box-shadow:0 24px 60px #10182840}
 dialog::backdrop{background:#10182873;backdrop-filter:blur(3px)}
@@ -118,6 +120,7 @@ h4{margin:14px 0 6px}
 .report tbody tr:hover{background:none}
 .report tfoot{display:table-row-group}
 .report tr.tt td{font-weight:700;background:var(--pri2)}
+#app .report tbody tr.rg td{background:#1e3a8a;color:#fff;font-weight:700;white-space:nowrap}
 @media(max-width:820px){.rcols{grid-template-columns:1fr}.report{padding:14px;overflow:auto}}
 @page{size:A4;margin:9mm}
 @media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}#msg{display:none!important}
@@ -221,6 +224,7 @@ nav .grp.has{color:#fff;font-weight:700}
 #app .report tfoot td{background:#f8f9fd}
 #app .report tr.tt td{background:var(--pri2)}
 }
+#frames{padding:0 12px 12px}#frames iframe{display:block;width:100%;height:calc(100vh - 88px);border:1px solid var(--line);border-radius:16px;background:#fff}#frames [hidden]{display:none}
 /* ---- loading ---- */
 .busy::before{content:"";display:inline-block;width:13px;height:13px;margin-right:8px;vertical-align:-2px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:turn .7s linear infinite}
 .loader{display:grid;justify-items:center;gap:26px;padding:12vh 16px;color:var(--mut);font-weight:600}
@@ -239,6 +243,7 @@ nav .grp.has{color:#fff;font-weight:700}
 <div class="content">
 <header><h1 id="title">TA DESK</h1><div><span id="sync"></span><button id="theme" type="button">Dark mode</button> <button id="reload">Refresh</button></div></header>
 <main id="app"></main>
+<div id="frames" hidden></div>
 </div></div>
 <dialog id="dlg"></dialog>
 <div id="msg"></div>
@@ -349,12 +354,69 @@ const resigned = dor => hasDor(dor) && !onNotice(dor);
 const NOMP = 'Not in manpower';
 const desigOf = m => m ? (m.desig || m.desigLong || 'No designation') : NOMP;
 
+// ---------- region: mapped in Settings > Region mapping. The two lists below are only the starting values. ----------
+const REGION_ANCHORS = {           // Emp Id (as string) -> Region
+  '16642':'TN01 RO',  '17181':'TN01 RO',
+  '16840':'TN01 CBE',
+  '17883':'TN01 CHN',
+  '16761':'KA RO',    '16765':'KA RO',    '16795':'KA RO',
+  '16914':'KA BLR',
+  '17021':'MH',
+  '17545':'DMF',
+  '16432':'KL RO',
+  '16379':'KL COC',
+  '17264':'KL COC', '16438':'KL COC',
+  '17200':'KL RO',
+  // 'PUT_GOA_TEAM_HEAD_ID_HERE':'GOA',
+  // 'PUT_J&K_TEAM_HEAD_ID_HERE':'JK',
+  // 'PUT_DELHI_TEAM_HEAD_ID_HERE':'DL',
+};
+// Fallback by existing "Team Wise" value, used only when no anchor
+// is found walking up the reporting chain (covers Goa/J&K/Delhi
+// until their manager IDs are added above).
+const REGION_TEAM_FALLBACK = {
+  'Goa Team':'GOA',
+  'J&K Team':'JK',
+  'Delhi Team':'DL',
+  'Tamil Nadu Team-2':'TN02',
+  'Kerala Team':'KL',
+  'Karnataka Team':'KA',
+  'Head Office':'HO',
+  'Heads Team':'Heads',
+  'Regional office':'REG-OFF',
+  'Bangalore Depot':'REG-OFF',
+  
+};
+function defaultRegions(){
+  const by = {};
+  Object.entries(REGION_ANCHORS).forEach(([id,r]) => (by[r] ||= []).push(id));
+  return { heads: Object.entries(by).map(([region,ids]) => ({region, ids})), teams: {...REGION_TEAM_FALLBACK} };
+}
+// walks up the reporting chain to the first region head; team name is the fallback
+function regionResolver(manpower, saved){
+  const map = saved || defaultRegions(), anchors = {};
+  map.heads.forEach(h => h.ids.forEach(id => anchors[empKey(id)] = h.region));
+  const byId = {}, cache = {};
+  manpower.forEach(m => byId[empKey(m.emp)] = m);
+  return emp => {
+    const id = empKey(emp);
+    if(cache[id] !== undefined) return cache[id];
+    const start = byId[id], seen = new Set();
+    for(let cur = start, curId = id; cur && !seen.has(curId); curId = empKey(cur.manager), cur = byId[curId]){
+      seen.add(curId);
+      if(anchors[curId]) return cache[id] = anchors[curId];
+    }
+    return cache[id] = map.teams[txt(start?.team)] || 'Unmapped';
+  };
+}
+
 // One month's view: claim rows enriched from manpower + manpower staff who are missing from the upload
 function monthView(data, month, cfg){
   const mp = {}; data.manpower.forEach(m => mp[empKey(m.emp)] = m);
   const claims = data.claims.filter(c => c.month === month);
   if(!claims.length) return { rows: [], excluded: [] };
   const seen = new Set(claims.map(c => c.emp));
+  const regionOf = regionResolver(data.manpower, data.settings?.regions);
   const enrich = c => {
     const m = mp[c.emp];
     const desig = desigOf(m);
@@ -368,7 +430,7 @@ function monthView(data, month, cfg){
     // joined in the report month (or later): nothing is due from them yet
     else if(m && c.status === 'Not Claimed' && iso(m.doj).slice(0,7) >= month) state = 'New Joiner';
     const due = dueDate(month, cfg.dueDay);
-    return { ...c, desig, inMp: !!m, resigned: isRes, dor: m ? m.dor : '', hq: m?.hq || '', division: m?.division || '', team: m?.team || 'No team',
+    return { ...c, region: regionOf(c.emp), desig, inMp: !!m, resigned: isRes, dor: m ? m.dor : '', hq: m?.hq || '', division: m?.division || '', team: m?.team || 'No team',
       name: c.name || m?.name, doj: m ? iso(m.doj) : '', state2: state,
       notice: !!m && onNotice(m.dor), dept: m?.dept || 'No department',
       late: !!c.submitted && c.submitted > due,
@@ -405,10 +467,12 @@ const avg = a => { a = a.filter(x => x != null); return a.length ? (a.reduce((x,
 const group = (a,f) => a.reduce((o,r) => ((o[f(r)||'(blank)'] ||= []).push(r), o), {});
 
 let DATA = null, KEY = '', TAB = 'Status', MONTH = '', CMP = ['',''], PENDING = null;
-const F = { q:'', team:'', status:'' };
-let SEL = { g:[], d:[], t:[], p:[], off:[], vw:['c','d'], notice:false }, DD = '', REUP = '', CROSS = false;
+const F = { q:'', team:'', status:'', region:'' };
+let SEL = { g:[], d:[], t:[], p:[], off:[], vw:['c','d'], notice:false, bres:true }, DD = '', REUP = '', CROSS = false;
 try{ SEL = { ...SEL, ...JSON.parse(localStorage.getItem('taSel')) }; }catch(e){}
 const ICONS = {
+  'Voucher Generate':'<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4zM14 5v14"/>',
+  'ManPower':'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3 3 0 0 1 0 6M19 14c2 1 3 3 3 6"/>',
   'Visit Upload':'<path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/>',
   'Visit Discrepancies':'<path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/>',
   'AI Chat':'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
@@ -416,6 +480,7 @@ const ICONS = {
   'Status':'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/>',
   'Expense Report':'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
   'Summary':'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
+  'TA Breakup':'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M10 4v16"/>',
   'Expense Types':'<path d="M12 3v9h9"/><circle cx="12" cy="12" r="9"/>',
   'Approvals':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   'Analysis':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -424,7 +489,7 @@ const ICONS = {
   'Resigned':'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 11h6"/>',
   'Upload':'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
   'Settings':'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>' };
-const TABS = ['AI Chat','Reports Hub','Summary','Status','Expense Report','Expense Types','Approvals','Analysis','Comparison','Data Checks','Resigned','Visit Upload','Visit Discrepancies','Upload','Settings'];
+const TABS = ['AI Chat','ManPower','Voucher Generate','Reports Hub','Summary','Status','Expense Report','TA Breakup','Expense Types','Approvals','Analysis','Comparison','Data Checks','Resigned','Visit Upload','Visit Discrepancies','Upload','Settings'];
 
 function toast(m, ms=4000){ const e = $('#msg'); e.textContent = m; e.classList.toggle('busy', m.endsWith('…')); e.style.display = 'block'; clearTimeout(e.t); e.t = setTimeout(()=>e.style.display='none', ms); }
 
@@ -471,7 +536,7 @@ const anMonths = () => months().filter(m => !SEL.off.includes(m));
 function scopeBar(){
   const c = cfg(), p = picked();
   const list = allDesigs(), nd = SEL.d.filter(d => list.includes(d)).length;
-  const inMonth = TAB === 'Comparison' ? null : group((['Analysis','Reports Hub'].includes(TAB) ? anMonths() : [MONTH]).flatMap(m => monthView(DATA, m, {...c, designations:list, withResigned:TAB==='Resigned'}).rows), r => r.desig);
+  const inMonth = TAB === 'Comparison' ? null : group((['Analysis','Reports Hub'].includes(TAB) ? anMonths() : [MONTH]).flatMap(m => monthView(DATA, m, {...c, designations:list, withResigned:TAB==='Resigned' || TAB==='TA Breakup' && SEL.bres}).rows), r => r.desig);
   return `<div class="scope"><span class="lbl">SHOW</span>${c.groups.map(g => `<label class="pill" title="${esc(g.items.join(', '))}"><input type="checkbox" data-sg="${esc(g.name)}" ${SEL.g.includes(g.name)?'checked':''}>${esc(g.name)}</label>`).join('')}
     <details class="dd" data-dd="d" ${DD==='d'?'open':''}><summary>Designations${nd ? ` (${nd})` : ''}</summary><div class="menu">${list.map(d => `<label><input type="checkbox" data-sd="${esc(d)}" ${SEL.d.includes(d)?'checked':''}><span style="flex:1">${esc(d)}${c.designations.includes(d)?'':' <span class="mut">(off by default)</span>'}</span>${inMonth ? `<span class="mut">${new Set((inMonth[d]||[]).map(r=>r.emp)).size}</span>` : ''}</label>`).join('')}</div></details>
     ${p.all ? '<span class="mut">Default designations from Settings</span>' : '<button data-clear="1">Clear selection</button>'}
@@ -512,13 +577,14 @@ async function loadOlder(){
     d.claims = old.claims.concat(d.claims); d.older = false;
     const typed = $('#cq')?.value;
     apply(d);
-    if(!BUSY && !['Upload','Settings'].includes(TAB)){ render(); if(typed) $('#cq').value = typed; }
+    if(!BUSY && !['Upload','Settings',...Object.keys(APPS)].includes(TAB)){ render(); if(typed) $('#cq').value = typed; }
   }catch(e){ if(DATA === d) $('#sync').textContent = 'Older months did not load. Press Refresh.'; }
   $('#sync').classList.remove('busy');
 }
 
 function login(err){
   $('#nav').innerHTML = '';
+  $('#frames').innerHTML = ''; $('#frames').hidden = true; $('#app').hidden = false;
   $('#app').innerHTML = `<form class="card" style="max-width:360px;margin:40px auto" id="lf"><h3>Enter passcode</h3>
     <input type="password" id="pc" style="width:100%" required> <p style="color:var(--bad)">${esc(err||'')}</p><button class="pri">Open</button></form>`;
   $('#lf').onsubmit = e => { e.preventDefault(); KEY = $('#pc').value; load(); };
@@ -537,16 +603,17 @@ let TABLES = [];
 function table(title, cols, rows, opts={}){
   const id = TABLES.push({title, cols, rows, opts, sort:null, dir:1}) - 1;
   return `<div class="card"><div class="bar"><h3 style="margin:0 auto 0 0">${esc(title)} <span class="mut">(${rows.length})</span></h3>
-    <button data-xl="${id}">Export Excel</button></div><div class="wrap" id="t${id}">${tableHtml(id)}</div></div>`;
+    ${opts.btn || `<button data-xl="${id}">Export Excel</button>`}</div><div class="wrap" id="t${id}">${tableHtml(id)}</div></div>`;
 }
 function tableHtml(id){
   const t = TABLES[id];
   const rows = [...t.rows];
   if(t.sort != null){ const v = t.cols[t.sort].v; rows.sort((a,b) => { const x=v(a), y=v(b); return t.dir*(typeof x === 'number' && typeof y === 'number' ? x-y : String(x??'').localeCompare(String(y??''))); }); }
   if(!rows.length) return '<p class="mut">Nothing to show.</p>';
-  return `<table><thead><tr>${t.cols.map((c,i)=>`<th class="${c.n?'n':''}" data-sort="${id}:${i}">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${
+  const totals = t.cols.some(c=>c.sum) ? t.cols.map((c,i)=>`<td class="${c.n?'n':''}">${c.sum ? inr(sum(rows,c.v)) : i===0?'Total':''}</td>`).join('') : '';
+  return `<table><thead class="${t.opts.top?'top':''}">${t.opts.top && totals ? `<tr>${totals}</tr>` : ''}<tr>${t.cols.map((c,i)=>`<th class="${c.n?'n':''}" data-sort="${id}:${i}">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${
     rows.map(r => `<tr ${t.opts.click?`class="click" data-emp="${esc(r.emp)}"`:t.opts.type?`class="click" data-type="${esc(r.k)}"`:''}>${t.cols.map(c => `<td class="${c.n?'n':''}">${c.f ? c.f(r) : c.n && typeof c.v(r)==='number' ? inr(c.v(r)) : esc(c.v(r))}</td>`).join('')}</tr>`).join('')
-  }</tbody>${t.cols.some(c=>c.sum) ? `<tfoot><tr>${t.cols.map((c,i)=>`<td class="${c.n?'n':''}">${c.sum ? inr(sum(rows,c.v)) : i===0?'Total':''}</td>`).join('')}</tr></tfoot>` : ''}</table>`;
+  }</tbody>${t.opts.top ? '' : totals && `<tfoot><tr>${totals}</tr></tfoot>`}</table>`;
 }
 const col = (h,v,x={}) => ({h,v,...x});
 const money = (h,v) => col(h,v,{n:true,sum:true});
@@ -582,11 +649,11 @@ function filters(all){
   const opt = (key,label,vals) => `<select data-f="${key}"><option value="">${label}</option>${vals.map(v=>`<option ${F[key]===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`;
   const uniq = f => [...new Set(all.map(f).filter(Boolean))].sort();
   return `<div class="bar"><input id="q" placeholder="Search name / emp no" value="${esc(F.q)}">
-    ${opt('team','All teams',[...new Set(all.flatMap(teamsOf))].sort())}${opt('status','All statuses',[...uniq(r=>r.state2), ...(all.some(r=>r.notice)?['Notice Period']:[])])}</div>`;
+    ${opt('region','All regions',uniq(r=>r.region))}${opt('team','All teams',[...new Set(all.flatMap(teamsOf))].sort())}${opt('status','All statuses',[...uniq(r=>r.state2), ...(all.some(r=>r.notice)?['Notice Period']:[])])}</div>`;
 }
 // one person can be listed under several teams ("A || B")
 const teamsOf = r => String(r.team||'').split(/\s*(?:\|\||,)\s*/).filter(Boolean);
-const filtered = rows => rows.filter(r => (!F.team||teamsOf(r).includes(F.team)) && (!F.status||(F.status==='Notice Period' ? r.notice : r.state2===F.status))
+const filtered = rows => rows.filter(r => (!F.region||r.region===F.region) && (!F.team||teamsOf(r).includes(F.team)) && (!F.status||(F.status==='Notice Period' ? r.notice : r.state2===F.status))
   && (!F.q || (r.emp+' '+r.name).toLowerCase().includes(F.q.toLowerCase())));
 
 function stats(rows){
@@ -629,12 +696,15 @@ const VIEWS = {
     const money = t => [t.staff, rs(t.applied), rs(t.ded), pct(t.ded,t.applied), rs(t.net)];
     const byClaim = o => Object.entries(o).map(([k,v])=>({k,v,t:stats(v)})).sort((x,y)=>y.t.applied-x.t.applied);
     const line = (cls, cells) => `<tr class="${cls}">${cells.map((v,i)=>`<td class="${i>1?'n':''}">${v}</td>`).join('')}</tr>`;
-    const teamRows = byClaim(group(rows,r=>r.team)).map(team => {
-      const parts = byClaim(group(team.v,r=>r.desig)).filter(d => d.t.staff || d.t.applied);
-      return parts.map((d,i) => line('', [i ? '' : esc(team.k), esc(d.k), ...money(d.t)])).join('')
-        + (parts.length > 1 ? `<tr class="tt"><td colspan="2">Team total</td>${money(team.t).map(v=>`<td class="n">${v}</td>`).join('')}</tr>` : '');
-    }).join('');
-    const combined = `<table><thead><tr>${['Team','Designation','Staff','TA Claim','Deduction','Deduction %','TA Final'].map((h,i)=>`<th class="${i>1?'n':''}">${h}</th>`).join('')}</tr></thead>
+    // each region is a band carrying its totals, followed by its teams and their designations
+    const teamRows = byClaim(group(rows,r=>r.region)).map(region =>
+      `<tr class="rg"><td colspan="2">${esc(region.k)}</td>${money(region.t).map(v=>`<td class="n">${v}</td>`).join('')}</tr>`
+      + byClaim(group(region.v,r=>r.team)).map(team => {
+        const parts = byClaim(group(team.v,r=>r.desig)).filter(d => d.t.staff || d.t.applied);
+        return parts.map((d,i) => line('', [i ? '' : `<b>${esc(team.k)}</b>`, esc(d.k), ...money(d.t)])).join('')
+          + (parts.length > 1 ? `<tr class="tt"><td colspan="2">${esc(team.k)} total</td>${money(team.t).map(v=>`<td class="n">${v}</td>`).join('')}</tr>` : '');
+      }).join('')).join('');
+    const combined = `<table><thead><tr>${['Region / Team','Designation','Staff','TA Claim','Deduction','Deduction %','TA Final'].map((h,i)=>`<th class="${i>1?'n':''}">${h}</th>`).join('')}</tr></thead>
       <tbody>${teamRows}</tbody><tfoot><tr><td colspan="2">Grand total</td>${money(s).map(v=>`<td class="n">${v}</td>`).join('')}</tr></tfoot></table>`;
     const measures = [['Staff due',t=>t.staff],['TA Claim',t=>rs(t.applied)],['Avg TA Claim per claimant',t=>t.sub ? rs(t.applied/t.sub) : '-'],['Deduction',t=>rs(t.ded)],['Deduction % of claim',t=>pct(t.ded,t.applied)],['TA Final',t=>rs(t.net)]];
 
@@ -664,7 +734,7 @@ const VIEWS = {
         <p class="mut">Prepared ${dmy(new Date().toLocaleDateString('en-CA'))}</p></div>
       <div class="rk">${card('TA Claim', rs(s.applied), delta(s.applied, q?.applied, rs))}${card('Deduction', rs(s.ded), `<small>${pct(s.ded,s.applied)} of TA Claim</small>`)}${card('TA Final', rs(s.net), delta(s.net, q?.net, rs))}
         ${card('Submitted', `${s.sub} of ${s.staff}`, `<small>${s.pct}% of staff due</small>`)}${card('Not submitted', s.notSub, delta(s.notSub, q?.notSub, String))}${card('HO approved', s.appr, `<small>${rs(s.hoNet)}</small>`)}</div>
-      <h4>Team and designation wise summary</h4>${combined}
+      <h4>Region and team wise summary</h4>${combined}
       <h4>Last 3 months comparison</h4>${tbl(['Measure', ...last3.map(x=>mLabel(x.m))], measures.map(([k,f])=>[k, ...last3.map(x=>x.s?f(x.s):'<span class="mut">Not uploaded</span>')]))}
       <div class="rcols"><div><h4>Pending action</h4>${tbl(['Item','Count','Amount'], [['Not submitted', s.notSub, '-'], ['Manager approval pending / returned', mgrWait.length, rs(sum(mgrWait,r=>r.applied))], ['HO approval pending', hoWait.length, rs(sum(hoWait,r=>r.total))], ['Late submissions (after '+dmy(dueDate(MONTH,c.dueDay))+')', s.late, '-']])}</div>${noticeBox}</div>
       <p class="mut">Excludes resigned${SEL.notice?'':' and notice period'} staff. TA Final includes claims awaiting HO, not those awaiting the manager. Additions: ${rs(s.add)}.</p>
@@ -681,7 +751,7 @@ const VIEWS = {
       + filters(rows)
       + table('Staff submission status', [...base(), col('Submitted on',r=>r.submitted,{f:r=>dmy(r.submitted)+(r.late?' <span class="tag a">Late</span>':'')}),
         col('Manager approval',r=>r.firstDate,{f:r=>dmy(r.firstDate)}), col('HO approval',r=>r.finalDate,{f:r=>dmy(r.finalDate)}), money('Claimed ₹',r=>r.applied)], filtered(rows), {click:true})
-      + sm('Designation','desig') + sm('Team','team');
+      + sm('Region','region') + sm('Designation','desig') + sm('Team','team');
   },
   'Expense Report'(rows){
     const list = filtered(rows).filter(r => r.status !== 'Not Claimed'), s = stats(list);
@@ -742,6 +812,7 @@ const VIEWS = {
     const top = f => rowsOf(r=>r.emp).map(g=>[g.name, sum(g.a,r=>r[f])]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,15);
     return panel + main + `<div class="grid">
       ${bars('Claimed by designation ₹',by('desig',a=>sum(a,r=>r.applied)))}${bars('Average claim by designation ₹',by('desig',a=>r2(sum(a,r=>r.applied)/a.length)))}
+      ${bars('Claimed by region ₹',by('region',a=>sum(a,r=>r.applied)))}
       ${bars('Claimed by team ₹',by('team',a=>sum(a,r=>r.applied)))}
       ${bars('Work-type split of approved net ₹',LOC_HEADS.map(h=>[h,sum(list,r=>isApproved(r.status)?r.loc[h]:0)]))}
       ${bars('Highest deductions ₹',top('deduction'))}
@@ -769,6 +840,7 @@ const VIEWS = {
     const gone = resignedSet(), notes = k => (u.notes[k]||[]).filter(x => !gone.has(x.split(/[ :]/)[0]));   // each note starts with the emp no
     return `<p class="mut">Last upload: ${esc(u.uploadedAt||'-')}, ${u.rows||0} rows</p><div class="grid">`
       + list('Claims hidden by designation settings', excluded.map(r=>`${t(r)}: ₹${inr(r.applied)}`))
+      + list('No region (check region heads or reporting manager)', rows.filter(r=>r.region==='Unmapped').map(t))
       + list('In reports but not in manpower', rows.filter(r=>!r.inMp).map(t))
       + list('Inactive in claim report, no resignation date in manpower', rows.filter(r=>r.userStatus==='Inactive'&&!r.resigned).map(t))
       + list('Claim amount differs between the two reports', rows.filter(r=>r.srAmount && Math.abs(r.srAmount-r.applied)>1).map(r=>`${t(r)}: ₹${r.applied} vs ₹${r.srAmount}`))
@@ -815,10 +887,240 @@ const VIEWS = {
       <div class="card checks"><h3>Designation groups</h3><p class="mut">Name a group and tick its designations. Groups show as checkboxes on every report page, and you can tick more than one.</p>
         <div id="groups">${c.groups.map(groupCard).join('')}</div><button id="addg">+ Add group</button></div>
       <div class="card checks"><h3>Expense types counted as "Other Expenses"</h3><p class="mut">Unticked types get their own column. New types appear here after an upload.</p>${allTypes().length?allTypes().map(t=>box('ot',t,c.others.includes(t))).join(''):'<span class="mut">Upload a month first.</span>'}</div>
+      ${regionCard()}
       <div class="card"><h3>Submission due date</h3>Day <input type="number" id="due" min="1" max="28" value="${c.dueDay}" style="width:80px"> of the following month</div>
       <button class="pri" id="save">Save settings</button>`;
   }
 };
+// ---------- TA Breakup ----------
+// expense types are matched to a column by name; anything unmatched is Other Expenses
+const HEADS = [['Daily Allowance',/daily/i],['KM Fare',/travel allowance|\bkm\b|kilomet/i],['Food',/food/i],['Stay',/stay|lodg|hotel/i],['Mobile',/mobile|phone/i],['Other Expenses',null]];
+const headOf = type => (HEADS.find(([,x]) => x && x.test(type)) || HEADS[HEADS.length-1])[0];
+const FIGS = ['TA Claim','TA Deduction','TA Final',...HEADS.map(h=>h[0]),'Total Claim'];
+
+// one line per person for the selected month
+function breakupRows(){
+  const p = picked(), c = cfg();
+  const all = monthView(DATA, MONTH, {...c, designations: p.all ? c.designations : [...p.set], withResigned:true}).rows
+    .filter(r => !r.resigned || (SEL.bres && r.status !== 'Not Claimed'));
+  return Object.values(group(filtered(all), r=>r.emp)).map(a => {
+    const r = a.find(x => x.status !== 'Not Claimed') || a[0];
+    const v = Object.fromEntries(FIGS.map(f => [f, 0]));
+    a.forEach(x => {
+      v['TA Claim'] += x.applied; v['TA Deduction'] += x.deduction; v['TA Final'] += x.total;
+      Object.entries(x.types).forEach(([t,n]) => { v[headOf(t)] += n; v['Total Claim'] += n; });
+    });
+    FIGS.forEach(f => v[f] = r2(v[f]));
+    v['TA Final'] = Math.round(v['TA Final']);   // only TA Final is rounded off
+    return { emp:r.emp, name:r.name, doj:r.doj, desig:r.desig, region:r.region, team:r.team, hq:r.hq, v,
+      total: r2(a.reduce((t,x) => t+x.total, 0)), addition: r2(a.reduce((t,x) => t+x.addition, 0)),
+      status: [...new Set(a.map(x=>x.state2))].join(', '),
+      active: !r.inMp ? 'Not in manpower' : r.resigned ? 'Resigned' : 'Active',
+      claimed: a.some(x => x.status !== 'Not Claimed') };
+  }).sort((x,y) => x.region.localeCompare(y.region) || x.team.localeCompare(y.team) || x.desig.localeCompare(y.desig) || String(x.name).localeCompare(String(y.name)));
+}
+const breakupCols = () => [col('Region',r=>r.region), col('Team',r=>r.team), col('Emp ID',r=>r.emp), col('Emp Name',r=>r.name), col('DOJ',r=>r.doj,{f:r=>dmy(r.doj)}), col('Designation',r=>r.desig), col('HQ',r=>r.hq),
+  col('Status',r=>r.status), col('Active / Resigned',r=>r.active), ...FIGS.map(f => money(f, r=>r.v[f]))];
+
+async function loadExcelJS(){
+  if(window.ExcelJS) return;
+  await new Promise((ok, fail) => {
+    const el = document.createElement('script');
+    el.src = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+    el.onload = ok; el.onerror = () => { el.remove(); fail(new Error('Excel library did not load. Check the internet connection.')); };
+    document.head.appendChild(el);
+  });
+}
+const XL = {navy:'FF0B2545', blue:'FF1D4ED8', teal:'FF0D9488', pale:'FFE7EEFD', zebra:'FFF7F9FC', total:'FFFFE8B3', line:'FFC9D3E3', white:'FFFFFFFF', grey:'FF5D6B82', red:'FFB42318', redBg:'FFFEF3F2', green:'FF067647', greenBg:'FFECFDF3', amber:'FFB54708', amberBg:'FFFFFAEB'};
+const fill = c => ({type:'pattern', pattern:'solid', fgColor:{argb:c}});
+const edge = {style:'thin', color:{argb:XL.line}};
+const box = {top:edge, bottom:edge, left:edge, right:edge};
+const numFmt = (head, v) => head === 'TA Final' || Number.isInteger(v) ? '#,##,##0' : '#,##,##0.00';
+
+// one full-width coloured band (title, section heading)
+function band(ws, row, text, width, bg, size, height){
+  ws.mergeCells(row, 1, row, width);
+  const c = ws.getCell(row, 1);
+  c.value = text; c.fill = fill(bg);
+  c.font = {bold:true, size, color:{argb:XL.white}};
+  c.alignment = {vertical:'middle', indent:1};
+  ws.getRow(row).height = height;
+}
+// total row on top, then headings, then data. A cell can be a value or {formula, result}.
+const valOf = v => v && typeof v === 'object' ? v.result : v;
+function grid(ws, start, heads, body, total, textCols, bands = new Set()){
+  const put = (row, values, style) => values.forEach((v,i) => {
+    const c = ws.getCell(row, i+1), shown = valOf(v);
+    c.value = v; c.border = box;
+    c.alignment = {vertical:'middle', horizontal: typeof shown === 'number' ? 'right' : 'left'};
+    if(typeof shown === 'number') c.numFmt = numFmt(heads[i], shown);
+    style(c, i, shown);
+  });
+  put(start, total, c => { c.fill = fill(XL.total); c.font = {bold:true}; c.border = {...box, top:{style:'medium', color:{argb:XL.navy}}, bottom:{style:'medium', color:{argb:XL.navy}}}; });
+  put(start+1, heads, (c,i) => {
+    c.fill = fill(heads[i] === 'TA Final' ? XL.teal : XL.blue);
+    c.font = {bold:true, color:{argb:XL.white}};
+    c.alignment = {vertical:'middle', horizontal: i < textCols ? 'left' : 'center', wrapText:true};
+  });
+  ws.getRow(start+1).height = 30;
+  body.forEach((values, n) => put(start+2+n, values, (c,i,v) => {
+    if(n % 2) c.fill = fill(XL.zebra);
+    if(heads[i] === 'TA Final'){ c.fill = fill(XL.greenBg); c.font = {bold:true, color:{argb:XL.green}}; }
+    const tone = v === 'Resigned' || v === 'Not Submitted' ? [XL.redBg, XL.red]
+      : /Pending|Returned/.test(v) ? [XL.amberBg, XL.amber] : v === 'HO Approved' ? [XL.greenBg, XL.green] : null;
+    if(tone && i < textCols){ c.fill = fill(tone[0]); c.font = {color:{argb:tone[1]}}; }
+    if(bands.has(n)){ c.fill = fill(XL.pale); c.font = {bold:true, color:{argb:XL.navy}}; }
+    else if(bands.size && !i) c.alignment = {...c.alignment, indent:2};
+  }));
+  return start + body.length + 1;
+}
+const pageSetup = {paperSize:9, orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0, margins:{left:.3, right:.3, top:.4, bottom:.4, header:.2, footer:.2}};
+
+function buildBreakupBook(rows){
+  const p = picked();
+  const counts = a => [a.length, a.filter(r=>r.claimed).length, a.filter(r=>!r.claimed).length, a.filter(r=>r.active==='Resigned').length];
+  const figs = a => FIGS.map(f => sum(a, r=>r.v[f]));
+  const wb = new ExcelJS.Workbook();
+
+  // where everything sits on the TA Breakup sheet; the Summary formulas point there
+  const cols = breakupCols(), names = cols.map(c=>c.h), first = 5, last = first + rows.length - 1;
+  const letter = n => n > 26 ? letter(Math.floor((n-1)/26)) + letter((n-1)%26+1) : String.fromCharCode(64+n);
+  const at = name => letter(names.indexOf(name)+1);
+  const range = name => `'TA Breakup'!$${at(name)}$${first}:$${at(name)}$${last}`;
+  const f = (formula, result) => ({formula, result});
+
+  // ---- sheet 1: Summary ----
+  const heads = ['Staff','Submitted','Not Submitted','Resigned',...FIGS], W = heads.length+1;
+  const s = wb.addWorksheet('Summary', {views:[{showGridLines:false}], pageSetup});
+  s.columns = [{width:30}, ...heads.map((h,i) => ({width: i<4 ? 13 : 17}))];
+  band(s, 1, 'Pristine Pearl Pharma Pvt Ltd', W, XL.navy, 18, 34);
+  band(s, 2, `TA Breakup Summary - ${mLabel(MONTH)}`, W, XL.teal, 13, 24);
+  const info = [['Designations', p.all ? 'Default from Settings' : [...p.set].join(', ')],
+    ['Filters', [F.team && 'Team: '+F.team, F.status && 'Status: '+F.status, F.q && 'Search: '+F.q].filter(Boolean).join(' | ') || 'None'],
+    ['Resigned staff', SEL.bres ? 'Included (with a claim)' : 'Not included'], ['Prepared on', dmy(todayIso())]];
+  info.forEach(([k,v], i) => {
+    const r = 3+i; s.mergeCells(r, 2, r, W);
+    s.getCell(r,1).value = k; s.getCell(r,1).font = {bold:true, color:{argb:XL.grey}};
+    s.getCell(r,2).value = v;
+  });
+  // headline figures, each over two columns
+  const tiles = [['Staff', f(`COUNTA(${range('Emp ID')})`, rows.length)],
+    ...['TA Claim','TA Deduction','TA Final'].map(k => [k, f(`SUM(${range(k)})`, sum(rows, r=>r.v[k]))])];
+  tiles.forEach(([label, v], i) => {
+    const c = i ? 2*i : 1, end = i ? c+1 : 1;
+    [[8, label, {bold:true, size:10, color:{argb:XL.grey}}, 20], [9, v, {bold:true, size:18, color:{argb:XL.navy}}, 34]].forEach(([r, value, font, height]) => {
+      if(end > c) s.mergeCells(r, c, r, end);
+      const cell = s.getCell(r, c);
+      cell.value = value; cell.font = font; cell.fill = fill(XL.pale);
+      cell.alignment = {horizontal:'center', vertical:'middle'};
+      cell.border = r === 8 ? {top:{style:'thick', color:{argb:i===3 ? XL.teal : XL.blue}}, left:edge, right:edge} : {bottom:edge, left:edge, right:edge};
+      if(r === 9) cell.numFmt = numFmt(label, v.result);
+      s.getRow(r).height = height;
+    });
+  });
+  let row = 11;
+  // one summary line; by = [[column on TA Breakup, criteria]]
+  const sumLine = (label, a, line, by) => {
+    const match = by.map(([column, crit]) => `${range(column)},${crit}`).join(','), [staff, done, notDone, gone] = counts(a);
+    return [label,
+      f(`COUNTIFS(${match})`, staff),
+      f(`B${line}-D${line}`, done),
+      f(`COUNTIFS(${match},${range('Status')},"Not Submitted")+COUNTIFS(${match},${range('Status')},"New Joiner")`, notDone),
+      f(`COUNTIFS(${match},${range('Active / Resigned')},"Resigned")`, gone),
+      ...FIGS.map(g => f(`SUMIFS(${range(g)},${match})`, sum(a, r=>r.v[g])))];
+  };
+  const quoted = t => '"' + String(t).replace(/"/g,'""') + '"';
+  const sorted = (a, key) => Object.entries(group(a, r=>r[key])).sort((x,y)=>x[0].localeCompare(y[0]));
+  const grand = (cells) => ['Grand Total', ...[...counts(rows), ...figs(rows)].map((v,i) => f(`SUM(${cells(letter(i+2))})`, v))];
+  const block = (title, label, build) => {
+    band(s, row, title, W, XL.navy, 12, 22);
+    const top = row+1, {body, total, bands} = build(top+2);
+    row = grid(s, top, [label, ...heads], body, total, 1, bands) + 2;
+  };
+  // regions as bands with their teams listed under them
+  block('Region and team wise summary', 'Region / Team', from => {
+    const body = [], bands = new Set(), regionLines = [];
+    sorted(rows,'region').forEach(([region, a]) => {
+      const line = from + body.length;
+      bands.add(body.length); regionLines.push(line);
+      body.push(sumLine(region, a, line, [['Region', `$A${line}`]]));
+      sorted(a,'team').forEach(([team, b]) => body.push(sumLine(team, b, from+body.length, [['Region', quoted(region)], ['Team', `$A${from+body.length}`]])));
+    });
+    return {body, bands, total: grand(c => regionLines.map(n => c+n).join(','))};
+  });
+  block('Designation wise summary', 'Designation', from => {
+    const groups = sorted(rows,'desig');
+    return {body: groups.map(([k,a], n) => sumLine(k, a, from+n, [['Designation', `$A${from+n}`]])),
+      total: grand(c => `${c}${from}:${c}${from+groups.length-1}`)};
+  });
+  const mapped = {};
+  DATA.claims.filter(c=>c.month===MONTH).forEach(c => Object.keys(c.types).forEach(t => (mapped[headOf(t)] ||= new Set()).add(t)));
+  band(s, row++, 'Expense types in each column', W, XL.navy, 12, 22);
+  HEADS.forEach(([h]) => {
+    s.mergeCells(row, 2, row, W);
+    s.getCell(row,1).value = h; s.getCell(row,1).font = {bold:true};
+    s.getCell(row,2).value = [...(mapped[h]||[])].sort().join(', ') || '-';
+    s.getCell(row,2).alignment = {wrapText:true, vertical:'top'};
+    s.getCell(row,1).border = s.getCell(row,2).border = box;
+    row++;
+  });
+
+  // ---- sheet 2: TA Breakup ----
+  const d = wb.addWorksheet('TA Breakup', {views:[{state:'frozen', xSplit:4, ySplit:4, showGridLines:false}], pageSetup:{...pageSetup, printTitlesRow:'3:4'}});
+  d.columns = [14,22,11,28,13,15,18,20,18, ...FIGS.map(()=>16)].map(width => ({width}));
+  band(d, 1, 'Pristine Pearl Pharma Pvt Ltd', cols.length, XL.navy, 16, 30);
+  band(d, 2, `TA Breakup - ${mLabel(MONTH)}`, cols.length, XL.teal, 12, 22);
+  const body = rows.map((r,n) => {
+    const line = first+n;
+    return cols.map(c => {
+      if(c.h === 'Total Claim') return f(`SUM(${at(HEADS[0][0])}${line}:${at(HEADS[HEADS.length-1][0])}${line})`, r.v[c.h]);
+      // TA Final = Claim - Deduction (+ addition), where that is how the approved figure was arrived at
+      if(c.h === 'TA Final' && Math.abs(r.v['TA Claim'] - r.v['TA Deduction'] + r.addition - r.total) < 0.01)
+        return f(`ROUND(${at('TA Claim')}${line}-${at('TA Deduction')}${line}${r.addition ? '+'+r.addition : ''},0)`, r.v[c.h]);
+      return c.v(r) ?? '';
+    });
+  });
+  // SUBTOTAL keeps the top totals correct while the list is filtered
+  const total = names.map((h,i) => FIGS.includes(h) ? f(`SUBTOTAL(9,${at(h)}${first}:${at(h)}${last})`, sum(rows, r=>r.v[h]))
+    : h === 'Emp Name' ? f(`SUBTOTAL(3,${at('Emp ID')}${first}:${at('Emp ID')}${last})&" staff"`, `${rows.length} staff`) : i ? '' : 'Total');
+  grid(d, 3, names, body, total, 9);
+  // real Excel dates, so DOJ sorts and filters by date
+  rows.forEach((r,n) => {
+    if(!r.doj) return;
+    const c = d.getCell(first+n, names.indexOf('DOJ')+1);
+    c.value = new Date(r.doj+'T00:00:00Z'); c.numFmt = 'dd-mm-yyyy'; c.alignment = {vertical:'middle', horizontal:'center'};
+  });
+  d.autoFilter = {from:{row:4, column:1}, to:{row:last, column:cols.length}};
+  return wb;
+}
+
+async function breakupExcel(){
+  const rows = breakupRows();
+  if(!rows.length) return toast('Nothing to export');
+  try{
+    toast('Preparing Excel…', 60000);
+    await loadExcelJS();
+    const data = await buildBreakupBook(rows).xlsx.writeBuffer();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    a.download = `TA Breakup ${mLabel(MONTH)}.xlsx`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Excel downloaded');
+  }catch(e){ toast(e.message, 8000); }
+}
+
+VIEWS['TA Breakup'] = function(){
+  const c = cfg(), p = picked();
+  const all = monthView(DATA, MONTH, {...c, designations: p.all ? c.designations : [...p.set], withResigned:SEL.bres}).rows;
+  const rows = breakupRows();
+  return `<div class="scope"><label class="pill"><input type="checkbox" data-bres="1" ${SEL.bres?'checked':''}>Include resigned staff (with a claim)</label></div>`
+    + filters(all)
+    + kpis([['Staff',rows.length],['TA Claim ₹',inr(sum(rows,r=>r.v['TA Claim']))],['TA Deduction ₹',inr(sum(rows,r=>r.v['TA Deduction']))],['TA Final ₹',inr(sum(rows,r=>r.v['TA Final']))]])
+    + table('TA Breakup', breakupCols(), rows, {click:true, top:true, btn:'<button class="pri" data-bx="1">Download Excel</button>'})
+    + table('Region wise breakup', [col('Region',g=>g.k), count('Staff',g=>g.a.length), ...FIGS.map(f=>money(f, g=>sum(g.a,r=>r.v[f])))], Object.entries(group(rows,r=>r.region)).map(([k,a])=>({k,a})), {top:true});
+};
+
 // ---------- Reports Hub ----------
 let HUB = '', HEATS = [];
 const PAL = ['#4f46e5','#06b6d4','#12b76a','#f79009','#f04438','#8b5cf6','#ec4899','#0ea5e9','#84cc16','#98a2b3'];
@@ -891,6 +1193,7 @@ const REPORTS = [
       line('Average claim per claimant ₹', L, d.map(x=>x.staff?r2(x.applied/x.staff):0)), line('Claimants', L, d.map(x=>x.staff), String))
       + table('Monthly trend', [col('Month',x=>mLabel(x.m)), col('Claimants',x=>x.staff,{n:true}), money('TA Claim',x=>x.applied), money('Deduction',x=>x.ded), col('Deduction %',x=>share(x.ded,x.applied),{n:true}), money('TA Final',x=>x.net)], d);
   }],
+  ['region','Overview','Region Report','Amounts and share by region', dimension('Region','region')],
   ['team','Overview','Team Report','Amounts and share by team', dimension('Team','team')],
   ['desig','Overview','Designation Report','Amounts and share by designation', dimension('Designation','desig')],
   ['dept','Overview','Department Report','Amounts and share by department', dimension('Department','dept')],
@@ -984,6 +1287,7 @@ const REPORTS = [
 ];
 
 const REP_ICONS = {
+  region:'<path d="M9 4l6 2 6-2v14l-6 2-6-2-6 2V6zM9 4v14M15 6v14"/>',
   trend:'<path d="M3 3v18h18M7 15l4-5 3 3 6-7"/>',
   team:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3.5 3.5 0 0 1 0 7M18 15c2 1 3 3 3 5"/>',
   desig:'<rect x="4" y="4" width="16" height="17" rx="3"/><circle cx="12" cy="11" r="2.5"/><path d="M8 18c1-4 7-4 8 0M9 4V2h6v2"/>',
@@ -1032,8 +1336,8 @@ function addSheet(wb, name, aoa){
 // every claim line with every column
 function detailAoa(rows){
   const types = [...new Set(rows.flatMap(r=>Object.keys(r.types)))].sort();
-  return [['Month','Emp No','Name','Designation','Department','Division','Team','HQ','State','Reporting Manager','Date of Joining','Status','Claim Code','Submitted','Late','Manager Approval','Manager Approved By','Days to Manager','HO Approval','HO Approved By','Days to HO','TA Claim','Deduction','Addition','TA Final','Km',...types,...LOC_HEADS,'Manager Remarks'],
-    ...rows.map(r=>[mLabel(r.month),r.emp,r.name,r.desig,r.dept,r.division,r.team,r.hq,r.state,r.manager,dmy(r.doj),r.state2,r.code||'',dmy(r.submitted),r.late?'Yes':'',dmy(r.firstDate),r.firstBy,r.d1??'',dmy(r.finalDate),r.finalBy,r.d2??'',
+  return [['Month','Emp No','Name','Designation','Department','Division','Region','Team','HQ','State','Reporting Manager','Date of Joining','Status','Claim Code','Submitted','Late','Manager Approval','Manager Approved By','Days to Manager','HO Approval','HO Approved By','Days to HO','TA Claim','Deduction','Addition','TA Final','Km',...types,...LOC_HEADS,'Manager Remarks'],
+    ...rows.map(r=>[mLabel(r.month),r.emp,r.name,r.desig,r.dept,r.division,r.region,r.team,r.hq,r.state,r.manager,dmy(r.doj),r.state2,r.code||'',dmy(r.submitted),r.late?'Yes':'',dmy(r.firstDate),r.firstBy,r.d1??'',dmy(r.finalDate),r.finalBy,r.d2??'',
       r.applied,r.deduction,r.addition,r.total,r.km,...types.map(t=>r.types[t]||0),...LOC_HEADS.map(h=>r.loc[h]||0),r.remarks||''])];
 }
 const tableAoa = t => [t.cols.map(c=>c.h), ...t.rows.map(r=>t.cols.map(c=>c.v(r) ?? ''))];
@@ -1066,7 +1370,7 @@ function downloadReport(id, ctx){
 
 // ---------- AI Chat: answers are calculated from the loaded data, on this computer ----------
 let CHAT = [];
-const DIMS = [['team','Team',/\bteams?\b/],['desig','Designation',/\bdesig\w*/],['dept','Department',/\bdep(t|artment)s?\b/],['division','Division',/\bdivisions?\b/],['hq','HQ',/\b(hqs?|headquarters?)\b/],
+const DIMS = [['region','Region',/\bregions?\b|region ?wise/],['team','Team',/\bteams?\b/],['desig','Designation',/\bdesig\w*/],['dept','Department',/\bdep(t|artment)s?\b/],['division','Division',/\bdivisions?\b/],['hq','HQ',/\b(hqs?|headquarters?)\b/],
   ['manager','Manager',/\bmanagers?\b/],['type','Expense type',/expense ?types?|expense heads?|categor\w*|allowances?/],['month','Month',/month ?wise|by month|monthly|trend|each month/],['emp','Staff',/\b(staff|employees?|persons?|people|who|claimants?)\b/]];
 const METRICS = {applied:'TA Claim', deduction:'Deduction', total:'TA Final', km:'Km'};
 const SAMPLES = ['Full analysis','Analyse this month','Why did claims change?','Send team report in Excel','Team wise claim','Top 10 staff by deduction','Who has not submitted?','Pending approvals by manager','Compare last 2 months by team','Expense type wise amount','Monthly trend of final amount','Late submissions','High claim exceptions'];
@@ -1094,8 +1398,8 @@ function narrow(q, input){
   let rows = input;
   const used = [], taken = new Set();
   // filters: any team / designation / department ... named in the question
-  [['team','Team',r=>teamsOf(r)],['desig','Designation',r=>[r.desig]],['dept','Department',r=>[r.dept]],['division','Division',r=>[r.division]],['hq','HQ',r=>[r.hq]]].forEach(([k,label,get])=>{
-    const vals = [...new Set(rows.flatMap(get))].filter(v => v && String(v).length > 1 && !taken.has(String(v).toLowerCase()) && hasWord(q,v));
+  [['team','Team',r=>teamsOf(r)],['desig','Designation',r=>[r.desig]],['dept','Department',r=>[r.dept]],['division','Division',r=>[r.division]],['hq','HQ',r=>[r.hq]],['region','Region',r=>[r.region]]].forEach(([k,label,get])=>{
+    const vals = [...new Set(rows.flatMap(get))].filter(v => v && String(v).length > 1 && (k!=='region' || /region/.test(q) || String(v).includes(' ')) && !taken.has(String(v).toLowerCase()) && hasWord(q,v));
     if(!vals.length) return;
     vals.forEach(v=>taken.add(String(v).toLowerCase()));
     rows = rows.filter(r => get(r).some(v=>vals.includes(v))); used.push(label+': '+vals.join(', '));
@@ -1213,7 +1517,7 @@ async function LLM(messages, schema){
 }
 
 // ---------- query engine used by the AI ----------
-const TEXT_FIELDS = ['month','emp','name','desig','dept','division','team','hq','state','manager','status','late','expense_type'];
+const TEXT_FIELDS = ['month','emp','name','desig','dept','division','team','region','hq','state','manager','status','late','expense_type'];
 const NUM_FIELDS = ['applied','deduction','addition','total','km','days_to_manager','days_to_ho','amount'];
 const SCHEMA = {type:'object', properties:{ queries:{type:'array', maxItems:5, items:{type:'object', properties:{
     title:{type:'string'}, source:{enum:['claims','all_staff']}, months:{type:'array', items:{type:'string'}},
@@ -1239,7 +1543,7 @@ function runQuery(spec, allRows){
   const by = (spec.group_by||[]).filter(k => TEXT_FIELDS.includes(k));
   const metrics = (spec.metrics||[]).length ? spec.metrics : [{op:'sum',field:'applied'}];
   const names = {applied:'TA Claim', deduction:'Deduction', total:'TA Final', km:'Km', addition:'Addition', amount:'Amount', days_to_manager:'Days to manager', days_to_ho:'Days to HO'};
-  const labels = {month:'Month', emp:'Emp No', name:'Name', desig:'Designation', dept:'Department', division:'Division', team:'Team', hq:'HQ', state:'State', manager:'Manager', status:'Status', late:'Late', expense_type:'Expense type'};
+  const labels = {month:'Month', emp:'Emp No', name:'Name', desig:'Designation', dept:'Department', division:'Division', team:'Team', region:'Region', hq:'HQ', state:'State', manager:'Manager', status:'Status', late:'Late', expense_type:'Expense type'};
   const calc = (a, m) => {
     if(m.op === 'count') return a.length;
     if(m.op === 'count_staff') return uniqEmp(a);
@@ -1270,7 +1574,7 @@ Months available (use these codes, empty array = all): ${months().join(', ')}. L
 source "claims" = submitted claims. source "all_staff" = includes staff who have not submitted; use it for submission questions.
 Fields: applied=amount claimed, deduction, total=final approved, km. status values: ${list(r=>r.state2)}. late: yes/no.
 To analyse expense types group_by or filter expense_type and sum amount.
-Teams: ${list(r=>r.team)}. Designations: ${list(r=>r.desig)}. Departments: ${list(r=>r.dept)}. HQ: ${list(r=>r.hq)}. Managers: ${list(r=>r.manager)}. Expense types: ${allTypes().join(', ')}.
+Regions: ${list(r=>r.region)}. Teams: ${list(r=>r.team)}. Designations: ${list(r=>r.desig)}. Departments: ${list(r=>r.dept)}. HQ: ${list(r=>r.hq)}. Managers: ${list(r=>r.manager)}. Expense types: ${allTypes().join(', ')}.
 Use 1 query for a simple question. For "analyse", "full analysis" or "why" questions use 4 or 5 queries: monthly trend, by team, by expense type, top staff, and deductions or submission status. limit 0 = no limit.
 Example: "top 5 staff by deduction last month" -> {"queries":[{"title":"Top 5 by deduction","source":"claims","months":["${months().at(-1)}"],"filters":[],"group_by":["emp","name","team"],"metrics":[{"op":"sum","field":"deduction"},{"op":"sum","field":"applied"}],"sort":"desc","limit":5}]}
 If the question is only a greeting or not about this data, return {"queries":[]}.`},
@@ -1287,7 +1591,7 @@ If the question is only a greeting or not about this data, return {"queries":[]}
 }
 
 // ---------- reports requested in chat ----------
-const REPORT_WORDS = [['var',/variance|month on month/],['slab',/slab/],['out',/exception|outlier|high claim/],['top',/top claim|claimant|ranking/],['teamtype',/team.*(expense|type)|expense.*team/],['work',/work ?type|ex ?hq|outstation/],['km',/\bkm\b|kilomet|travel km/],
+const REPORT_WORDS = [['region',/region/],['var',/variance|month on month/],['slab',/slab/],['out',/exception|outlier|high claim/],['top',/top claim|claimant|ranking/],['teamtype',/team.*(expense|type)|expense.*team/],['work',/work ?type|ex ?hq|outstation/],['km',/\bkm\b|kilomet|travel km/],
   ['types',/expense ?type|expense mix|expense head/],['ded',/deduction/],['late',/\blate\b/],['tat',/turnaround|approval time/],['age',/pending|ageing|aging/],['comp',/compliance|submission|not submitted|defaulter/],
   ['mgr',/manager/],['div',/division/],['hq',/\bhq\b|headquarter/],['dept',/department|\bdept/],['desig',/designation/],['team',/team/],['trend',/trend|month ?wise|monthly/]];
 const wantsFile = q => /\b(excel|xlsx|download|export|sheet|report)\b/i.test(q);
@@ -1386,6 +1690,59 @@ function groupCard(g){
   return `<div class="group"><div class="bar"><input class="gname" placeholder="Group name, e.g. Field Staff" value="${esc(g.name)}" maxlength="40"><button data-rmg="1">Remove group</button></div>
     ${allDesigs().map(d=>`<label class="pill"><input type="checkbox" class="gd" value="${esc(d)}" ${g.items.includes(d)?'checked':''}>${esc(d)}</label>`).join('')}</div>`;
 }
+// ---------- region mapping in Settings ----------
+const headName = id => { const m = DATA.manpower.find(m => empKey(m.emp) === id); return m ? `${m.name} (${id})${resigned(m.dor) ? ' - resigned' : ''}` : `${id} - not in manpower`; };
+const headChip = id => `<span class="pill" data-hid="${esc(id)}">${esc(headName(id))} <button type="button" data-rmid="1" title="Remove" style="border:0;background:none;padding:0 2px">&#10005;</button></span>`;
+const regionRow = h => `<div class="rgn"><div class="bar"><input class="rname" placeholder="Region name, e.g. KL RO" value="${esc(h.region)}" maxlength="30">
+    <input class="radd" list="emplist" placeholder="Add region head: name or emp no" style="min-width:280px"><button data-rmr="1">Remove region</button></div>
+    <div class="rids">${h.ids.map(id => headChip(empKey(id))).join('')}</div></div>`;
+function regionCard(){
+  const map = DATA.settings.regions || defaultRegions();
+  const live = DATA.manpower.filter(m => !resigned(m.dor));
+  const teams = [...new Set([...live.map(m => txt(m.team)), ...Object.keys(map.teams)])].filter(Boolean).sort();
+  const regionOf = regionResolver(DATA.manpower, DATA.settings.regions);
+  const counts = group(live, m => regionOf(m.emp)), lost = counts.Unmapped || [];
+  return `<div class="card checks"><h3>Region mapping</h3>
+    <p class="mut">Everyone reporting under a region head takes that region; the nearest head counts. The ManPower tab keeps its own list.</p>
+    <datalist id="emplist">${live.map(m => `<option value="${esc(empKey(m.emp))}">${esc(m.name)} - ${esc(desigOf(m))}</option>`).join('')}</datalist>
+    <datalist id="reglist">${[...new Set([...map.heads.map(h=>h.region), ...Object.values(map.teams)])].sort().map(r=>`<option value="${esc(r)}">`).join('')}</datalist>
+    <div id="regions">${map.heads.map(regionRow).join('')}</div>
+    <div class="bar"><button id="addr">+ Add region</button><button data-rdef="1">Restore starting values</button></div>
+    <h4>Team fallback</h4><p class="mut">Used only when no region head is found in the reporting chain.</p>
+    <div class="wrap" style="max-height:320px"><table><thead><tr><th>Team</th><th>Region</th></tr></thead><tbody>${
+      teams.map(t => `<tr><td>${esc(t)}</td><td><input class="tmap" data-team="${esc(t)}" list="reglist" value="${esc(map.teams[t]||'')}" placeholder="Not set"></td></tr>`).join('')}</tbody></table></div>
+    <h4>Current result (saved mapping)</h4>${Object.entries(counts).sort((a,b)=>b[1].length-a[1].length).map(([r,a]) => `<span class="pill" style="cursor:default;margin:0 6px 6px 0">${esc(r)}: ${a.length}</span>`).join('')}
+    ${lost.length ? `<details><summary class="mut">Show unmapped staff (${lost.length})</summary><div class="wrap" style="max-height:220px;padding:8px">${lost.map(m=>`<div>${esc(empKey(m.emp))} ${esc(m.name)} <span class="mut">${esc(m.team||'No team')}</span></div>`).join('')}</div></details>` : ''}</div>`;
+}
+// returns null (after telling the user) if the mapping cannot be saved
+function readRegions(){
+  const heads = [], names = new Set(), used = {};
+  for(const el of document.querySelectorAll('.rgn')){
+    const region = el.querySelector('.rname').value.trim(), ids = [...el.querySelectorAll('[data-hid]')].map(c => c.dataset.hid);
+    if(!region && !ids.length) continue;
+    if(!region){ toast('Every region needs a name'); return null; }
+    if(names.has(region.toLowerCase())){ toast('Two regions have the same name: '+region); return null; }
+    names.add(region.toLowerCase());
+    for(const id of ids){
+      if(used[id]){ toast(`${headName(id)} is a head in both ${used[id]} and ${region}`, 8000); return null; }
+      used[id] = region;
+    }
+    heads.push({region, ids});
+  }
+  const teams = {};
+  document.querySelectorAll('.tmap').forEach(i => { if(i.value.trim()) teams[i.dataset.team] = i.value.trim(); });
+  return {heads, teams};
+}
+document.addEventListener('change', e => {
+  if(!e.target.classList.contains('radd')) return;
+  const typed = e.target.value.trim(); if(!typed) return;
+  const m = DATA.manpower.find(m => empKey(m.emp) === empKey(typed)) || DATA.manpower.find(m => txt(m.name).toLowerCase() === typed.toLowerCase());
+  if(!m) return toast('No such employee: '+typed);
+  const id = empKey(m.emp), box = e.target.closest('.rgn').querySelector('.rids');
+  if(![...box.children].some(c => c.dataset.hid === id)) box.insertAdjacentHTML('beforeend', headChip(id));
+  e.target.value = '';
+});
+
 // returns null (after telling the user) if a group cannot be saved
 function readGroups(){
   const out = [], seen = new Set();
@@ -1502,7 +1859,7 @@ document.addEventListener('click', async e => {
 });
 
 // main tabs; a group opens to show its own tabs
-const GROUPS = [['AI Chat',['AI Chat']], ['Reports',['Reports Hub','Summary','Status']], ['Expenses',['Expense Report','Expense Types','Comparison','Analysis']],
+const GROUPS = [['AI Chat',['AI Chat']], ['ManPower',['ManPower']], ['Voucher Generate',['Voucher Generate']], ['Reports',['Reports Hub','Summary','Status']], ['Expenses',['Expense Report','TA Breakup','Expense Types','Comparison','Analysis']],
   ['Doctor Visits',['Visit Upload','Visit Discrepancies']], ['Checks',['Approvals','Data Checks','Resigned']], ['Admin',['Upload','Settings']]];
 let OPEN = '', NAV_TAB = '';
 function drawNav(opening){
@@ -1515,7 +1872,20 @@ function drawNav(opening){
       + (open ? `<div class="sub ${opening===name?'opening':''}">${tabs.map(t=>item(t)).join('')}</div>` : '');
   }).join('');
 }
+// separate apps shown inside a tab. Each stays loaded, so switching tabs keeps what was typed in it.
+const APPS = {'ManPower':'https://pristinepearl.github.io/ManPower/', 'Voucher Generate':'https://pristinepearl.github.io/Vouchers/'};
+function showFrame(){
+  const url = APPS[TAB], box = $('#frames');
+  $('#app').hidden = !!url; box.hidden = !url;
+  if(!url) return false;
+  let f = box.querySelector(`iframe[title="${TAB}"]`);
+  if(!f){ f = document.createElement('iframe'); f.title = TAB; f.src = url; f.allow = 'clipboard-write'; box.appendChild(f); }
+  [...box.children].forEach(x => x.hidden = x !== f);
+  SEEN = TAB; TABLES = []; drawNav(); $('#title').textContent = TAB;
+  return true;
+}
 function render(){
+  if(showFrame()) return;
   const here = [TAB,HUB,MONTH].join('|');
   $('#app').classList.toggle('enter', here !== SEEN && TAB !== 'AI Chat'); SEEN = here;
   TABLES = [];
@@ -1557,7 +1927,7 @@ function detail(emp){
   const claim = sum(mine,x=>x.applied), ded = sum(mine,x=>x.deduction), add = sum(mine,x=>x.addition), fin = sum(mine,x=>x.total);
   const hist = DATA.claims.filter(c=>c.emp===emp).sort((a,b)=>a.month.localeCompare(b.month));
   $('#dlg').innerHTML = dlgHead(`${r.name} (${r.emp}) - ${mLabel(MONTH)}`)
-    + `<p class="mut">${esc([r.desig, r.doj && 'Joined '+dmy(r.doj), r.team, r.hq].filter(Boolean).join(' | '))}</p><p>${mine.map(stateTag).join(' ')}</p>`
+    + `<p class="mut">${esc([r.desig, r.doj && 'Joined '+dmy(r.doj), r.region, r.team, r.hq].filter(Boolean).join(' | '))}</p><p>${mine.map(stateTag).join(' ')}</p>`
     + amtTable('Type-wise amount', lines.length ? lines : [['No claim this month','']], ['TA Claim', inr(claim)])
     + amtTable('Result', [['TA Claim',inr(claim)],['Deduction',inr(ded)], ...(add?[['Addition',inr(add)]]:[])], ['TA Final', mine.some(x=>isApproved(x.status)) ? inr(fin) : 'Pending'])
     + amtTable('Approval', mine.filter(x=>x.status!=='Not Claimed').flatMap(x=>[['Submitted',dmy(x.submitted)],['Manager approval',dmy(x.firstDate)+' '+esc(x.firstBy)],['HO approval',dmy(x.finalDate)+' '+esc(x.finalBy)], ...(x.remarks?[['Manager remarks',esc(x.remarks)]]:[])]))
@@ -1659,11 +2029,12 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button,th,tr.click,summary'); if(!el) return;
   if(el.tagName === 'SUMMARY'){ const box = el.parentElement; DD = box.open ? '' : box.dataset.dd; document.querySelectorAll('details.dd').forEach(x=>{ if(x!==box) x.open=false; }); return; }
   const d = el.dataset;
-  if((d.ask || d.retry || d.dl !== undefined || d.xl || d.sxl || d.print || el.id === 'chk') && notReady()) return;
+  if((d.ask || d.retry || d.dl !== undefined || d.xl || d.sxl || d.bx || d.print || el.id === 'chk') && notReady()) return;
   if(d.grp){ OPEN = OPEN === d.grp ? '' : d.grp; drawNav(OPEN); }
   else if(d.copy) copyAnswer(CHAT[+d.copy]);
   else if(d.retry){ if(!BUSY) ask(CHAT[+d.retry].q); }
   else if(d.sxl) summaryExcel();
+  else if(d.bx) breakupExcel();
   else if(d.cross){ CROSS = !CROSS; render(); }
   else if(d.print){
     const old = document.title; document.title = TAB==='Reports Hub' ? `TA ${REPORTS.find(r=>r[0]===HUB)[2]}` : `TA Summary ${mLabel(MONTH)}`;   // becomes the PDF file name
@@ -1676,7 +2047,7 @@ document.addEventListener('click', e => {
   else if(d.chatclear){ if(!BUSY){ CHAT = []; render(); } }
   else if(d.reup){ REUP = d.reup; TAB = 'Upload'; DD = ''; render(); window.scrollTo(0,0); }
   else if(d.cancel){ REUP = ''; render(); }
-  else if(d.tab){ HUB = ''; REUP = ''; TAB = d.tab; Object.assign(F,{q:'',team:'',status:''}); DD = ''; render(); }
+  else if(d.tab){ HUB = ''; REUP = ''; TAB = d.tab; Object.assign(F,{q:'',team:'',status:'',region:''}); DD = ''; render(); }
   else if(d.month){ MONTH = d.month; render(); }
   else if(d.amall){ SEL.off = []; saveSel(); render(); }
   else if(d.sort){ const [id,i] = d.sort.split(':').map(Number), t = TABLES[id]; t.dir = t.sort===i ? -t.dir : 1; t.sort = i; $('#t'+id).innerHTML = tableHtml(id); }
@@ -1700,13 +2071,23 @@ document.addEventListener('click', e => {
   else if(d.clearms){ SEL[d.clearms] = []; DD = ''; saveSel(); render(); }
   else if(d.clear){ SEL = {...SEL, g:[], d:[]}; DD = ''; saveSel(); render(); }
   else if(d.rmg) el.closest('.group').remove();
+  else if(d.rmr) el.closest('.rgn').remove();
+  else if(d.rmid) el.closest('[data-hid]').remove();
+  else if(d.rdef){
+    if(!confirm('Replace the region mapping with the starting values? It is saved only when you press Save settings.')) return;
+    const saved = DATA.settings.regions; delete DATA.settings.regions;
+    const box = document.createElement('div'); box.innerHTML = regionCard(); el.closest('.card').replaceWith(box.firstElementChild);
+    DATA.settings.regions = saved;
+  }
+  else if(el.id === 'addr') $('#regions').insertAdjacentHTML('beforeend', regionRow({region:'', ids:[]}));
   else if(el.id === 'addg') $('#groups').insertAdjacentHTML('beforeend', groupCard({name:'',items:[]}));
   else if(el.id === 'save'){
     const groups = readGroups(); if(!groups) return;
+    const regions = readRegions(); if(!regions) return;
     el.disabled = true;
     SEL.g = SEL.g.filter(n => groups.some(g => g.name === n)); saveSel();
     const ticked = n => [...document.querySelectorAll(`input[name=${n}]:checked`)].map(c=>c.value);
-    send('saveSettings', {settings:{...DATA.settings, designations:ticked('dg'), others:ticked('ot'), groups, dueDay:Math.min(28,Math.max(1,+$('#due').value||5))}});
+    send('saveSettings', {settings:{...DATA.settings, designations:ticked('dg'), others:ticked('ot'), groups, regions, dueDay:Math.min(28,Math.max(1,+$('#due').value||5))}});
   }
 });
 document.addEventListener('change', e => {
@@ -1714,6 +2095,7 @@ document.addEventListener('change', e => {
   const {am, vw} = e.target.dataset;
   if(am !== undefined){ SEL.off = e.target.checked ? SEL.off.filter(m => m !== am) : [...SEL.off, am]; saveSel(); render(); return; }
   if(vw !== undefined){ SEL.vw = e.target.checked ? [...SEL.vw, vw] : SEL.vw.filter(x => x !== vw); saveSel(); render(); return; }
+  if(e.target.dataset.bres !== undefined){ SEL.bres = e.target.checked; saveSel(); render(); return; }
   if(notice !== undefined){ SEL.notice = e.target.checked; saveSel(); render(); return; }
   if(ms !== undefined){
     const top = e.target.closest('.menu').scrollTop, v = e.target.value;
