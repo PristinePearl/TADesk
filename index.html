@@ -468,7 +468,7 @@ const group = (a,f) => a.reduce((o,r) => ((o[f(r)||'(blank)'] ||= []).push(r), o
 
 let DATA = null, KEY = '', TAB = 'Status', MONTH = '', CMP = ['',''], PENDING = null;
 const F = { q:'', team:'', status:'', region:'' };
-let SEL = { g:[], d:[], t:[], p:[], off:[], vw:['c','d'], notice:false, bres:true }, DD = '', REUP = '', CROSS = false;
+let SEL = { g:[], d:[], t:[], p:[], off:[], vw:['c','d'], notice:false, bres:true, sreg:false, st:[] }, DD = '', REUP = '', CROSS = false;
 try{ SEL = { ...SEL, ...JSON.parse(localStorage.getItem('taSel')) }; }catch(e){}
 const ICONS = {
   'Voucher Generate':'<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4zM14 5v14"/>',
@@ -680,7 +680,9 @@ const VIEWS = {
     const inTeam = r => !teamSel.length || teamsOf(r).some(t => teamSel.includes(t));
     const deptList = [...new Set(DATA.manpower.filter(m=>!resigned(m.dor)).map(m=>m.dept||'No department'))].sort();
     const deptSel = SEL.p.filter(d => deptList.includes(d));
-    const inScope = r => inTeam(r) && (!deptSel.length || deptSel.includes(r.dept));
+    const statusList = ['Not Submitted','Returned','Manager Pending','HO Pending','HO Approved','New Joiner'];
+    const statusSel = SEL.st.filter(x => statusList.includes(x));
+    const inScope = r => inTeam(r) && (!deptSel.length || deptSel.includes(r.dept)) && (!statusSel.length || statusSel.includes(r.state2));
     const monthRows = m => view(m).rows.filter(r => (SEL.notice || !r.notice) && inScope(r));
     const rows = monthRows(MONTH), s = stats(rows);
     const last3 = [-2,-1,0].map(n => { const m = shiftMonth(MONTH,n); return { m, s: months().includes(m) ? stats(monthRows(m)) : null }; });
@@ -696,15 +698,16 @@ const VIEWS = {
     const money = t => [t.staff, rs(t.applied), rs(t.ded), pct(t.ded,t.applied), rs(t.net)];
     const byClaim = o => Object.entries(o).map(([k,v])=>({k,v,t:stats(v)})).sort((x,y)=>y.t.applied-x.t.applied);
     const line = (cls, cells) => `<tr class="${cls}">${cells.map((v,i)=>`<td class="${i>1?'n':''}">${v}</td>`).join('')}</tr>`;
-    // each region is a band carrying its totals, followed by its teams and their designations
-    const teamRows = byClaim(group(rows,r=>r.region)).map(region =>
+    // each team with its designations, then the team total; region bands only when ticked
+    const teamBlock = list => byClaim(group(list,r=>r.team)).map(team => {
+      const parts = byClaim(group(team.v,r=>r.desig)).filter(d => d.t.staff || d.t.applied);
+      return parts.map((d,i) => line('', [i ? '' : `<b>${esc(team.k)}</b>`, esc(d.k), ...money(d.t)])).join('')
+        + (parts.length > 1 ? `<tr class="tt"><td colspan="2">${esc(team.k)} total</td>${money(team.t).map(v=>`<td class="n">${v}</td>`).join('')}</tr>` : '');
+    }).join('');
+    const teamRows = !SEL.sreg ? teamBlock(rows) : byClaim(group(rows,r=>r.region)).map(region =>
       `<tr class="rg"><td colspan="2">${esc(region.k)}</td>${money(region.t).map(v=>`<td class="n">${v}</td>`).join('')}</tr>`
-      + byClaim(group(region.v,r=>r.team)).map(team => {
-        const parts = byClaim(group(team.v,r=>r.desig)).filter(d => d.t.staff || d.t.applied);
-        return parts.map((d,i) => line('', [i ? '' : `<b>${esc(team.k)}</b>`, esc(d.k), ...money(d.t)])).join('')
-          + (parts.length > 1 ? `<tr class="tt"><td colspan="2">${esc(team.k)} total</td>${money(team.t).map(v=>`<td class="n">${v}</td>`).join('')}</tr>` : '');
-      }).join('')).join('');
-    const combined = `<table><thead><tr>${['Region / Team','Designation','Staff','TA Claim','Deduction','Deduction %','TA Final'].map((h,i)=>`<th class="${i>1?'n':''}">${h}</th>`).join('')}</tr></thead>
+      + teamBlock(region.v)).join('');
+    const combined = `<table><thead><tr>${[SEL.sreg ? 'Region / Team' : 'Team','Designation','Staff','TA Claim','Deduction','Deduction %','TA Final'].map((h,i)=>`<th class="${i>1?'n':''}">${h}</th>`).join('')}</tr></thead>
       <tbody>${teamRows}</tbody><tfoot><tr><td colspan="2">Grand total</td>${money(s).map(v=>`<td class="n">${v}</td>`).join('')}</tr></tfoot></table>`;
     const measures = [['Staff due',t=>t.staff],['TA Claim',t=>rs(t.applied)],['Avg TA Claim per claimant',t=>t.sub ? rs(t.applied/t.sub) : '-'],['Deduction',t=>rs(t.ded)],['Deduction % of claim',t=>pct(t.ded,t.applied)],['TA Final',t=>rs(t.net)]];
 
@@ -713,8 +716,8 @@ const VIEWS = {
     const chosen = p.all ? 'All (default designations)' : [...groups, ...(single.length > 6 ? [`${single.length} selected designations`] : single)].join(', ');
     const teamText = !teamSel.length ? 'All teams' : teamSel.length > 6 ? `${teamSel.length} selected teams` : teamSel.join(', ');
     const deptText = !deptSel.length ? 'All departments' : deptSel.length > 6 ? `${deptSel.length} selected departments` : deptSel.join(', ');
-    const multi = (key, label, list, sel) => `<div class="scope"><details class="dd" data-dd="${key}" ${DD===key?'open':''}><summary>${label}s${sel.length?` (${sel.length})`:''}</summary><div class="menu">${list.map(v=>`<label><input type="checkbox" data-ms="${key}" value="${esc(v)}" ${sel.includes(v)?'checked':''}><span>${esc(v)}</span></label>`).join('') || `<span class="mut">No ${label.toLowerCase()}s found in manpower.</span>`}</div></details>
-      ${sel.length ? `<button data-clearms="${key}">Clear ${label.toLowerCase()}s</button>` : `<span class="mut">All ${label.toLowerCase()}s</span>`}</div>`;
+    const multi = (key, label, list, sel, plural = label+'s') => `<div class="scope"><details class="dd" data-dd="${key}" ${DD===key?'open':''}><summary>${plural}${sel.length?` (${sel.length})`:''}</summary><div class="menu">${list.map(v=>`<label><input type="checkbox" data-ms="${key}" value="${esc(v)}" ${sel.includes(v)?'checked':''}><span>${esc(v)}</span></label>`).join('') || `<span class="mut">No ${plural.toLowerCase()} found in manpower.</span>`}</div></details>
+      ${sel.length ? `<button data-clearms="${key}">Clear ${plural.toLowerCase()}</button>` : `<span class="mut">All ${plural.toLowerCase()}</span>`}</div>`;
     const held = view(MONTH).rows.filter(r => r.notice && inScope(r));
 
     // notice period staff, listed beside Pending action when they are included
@@ -726,15 +729,15 @@ const VIEWS = {
 
     return `<div class="card pick"><div class="bar"><label class="lbl">MONTH <select data-sm="1">${months().map(m=>`<option value="${m}" ${m===MONTH?'selected':''}>${mLabel(m)}</option>`).join('')}</select></label>
       <span class="mut" style="margin-right:auto">In the print window choose "Save as PDF".</span><button data-sxl="1">Download Excel</button><button class="pri" data-print="1">Print / Save as PDF</button></div>
-      <div class="lbl">DESIGNATION GROUP</div>${scopeBar()}<div class="lbl" style="margin-top:12px">DEPARTMENT</div>${multi('p','Department',deptList,deptSel)}<div class="lbl" style="margin-top:12px">TEAM</div>${multi('t','Team',teamList,teamSel)}
-      <div class="scope" style="margin-top:12px"><label class="pill"><input type="checkbox" data-notice="1" ${SEL.notice?'checked':''}>Include notice period staff (${held.length})</label></div>
+      <div class="lbl">DESIGNATION GROUP</div>${scopeBar()}<div class="lbl" style="margin-top:12px">DEPARTMENT</div>${multi('p','Department',deptList,deptSel)}<div class="lbl" style="margin-top:12px">TEAM</div>${multi('t','Team',teamList,teamSel)}<div class="lbl" style="margin-top:12px">STATUS</div>${multi('st','Status',statusList,statusSel,'Statuses')}
+      <div class="scope" style="margin-top:12px"><label class="pill"><input type="checkbox" data-notice="1" ${SEL.notice?'checked':''}>Include notice period staff (${held.length})</label><label class="pill"><input type="checkbox" data-sreg="1" ${SEL.sreg?'checked':''}>Show region</label></div>
 </div>
     <div class="report">
-      <div class="rhead"><div><h2>Pristine Pearl Pharma Pvt Ltd</h2><p>Monthly TA Summary</p><p>Month: <b>${mLabel(MONTH)}</b><br>Designation group: <b>${esc(chosen)}</b><br>Department: <b>${esc(deptText)}</b><br>Team: <b>${esc(teamText)}</b><br>Notice period staff: <b>${SEL.notice?'Included':'Not included'}</b></p></div>
+      <div class="rhead"><div><h2>Pristine Pearl Pharma Pvt Ltd</h2><p>Monthly TA Summary</p><p>Month: <b>${mLabel(MONTH)}</b><br>Designation group: <b>${esc(chosen)}</b><br>Department: <b>${esc(deptText)}</b><br>Team: <b>${esc(teamText)}</b><br>Status: <b>${esc(statusSel.join(', ') || 'All statuses')}</b><br>Notice period staff: <b>${SEL.notice?'Included':'Not included'}</b></p></div>
         <p class="mut">Prepared ${dmy(new Date().toLocaleDateString('en-CA'))}</p></div>
       <div class="rk">${card('TA Claim', rs(s.applied), delta(s.applied, q?.applied, rs))}${card('Deduction', rs(s.ded), `<small>${pct(s.ded,s.applied)} of TA Claim</small>`)}${card('TA Final', rs(s.net), delta(s.net, q?.net, rs))}
         ${card('Submitted', `${s.sub} of ${s.staff}`, `<small>${s.pct}% of staff due</small>`)}${card('Not submitted', s.notSub, delta(s.notSub, q?.notSub, String))}${card('HO approved', s.appr, `<small>${rs(s.hoNet)}</small>`)}</div>
-      <h4>Region and team wise summary</h4>${combined}
+      <h4>${SEL.sreg ? 'Region and team' : 'Team'} wise summary</h4>${combined}
       <h4>Last 3 months comparison</h4>${tbl(['Measure', ...last3.map(x=>mLabel(x.m))], measures.map(([k,f])=>[k, ...last3.map(x=>x.s?f(x.s):'<span class="mut">Not uploaded</span>')]))}
       <div class="rcols"><div><h4>Pending action</h4>${tbl(['Item','Count','Amount'], [['Not submitted', s.notSub, '-'], ['Manager approval pending / returned', mgrWait.length, rs(sum(mgrWait,r=>r.applied))], ['HO approval pending', hoWait.length, rs(sum(hoWait,r=>r.total))], ['Late submissions (after '+dmy(dueDate(MONTH,c.dueDay))+')', s.late, '-']])}</div>${noticeBox}</div>
       <p class="mut">Excludes resigned${SEL.notice?'':' and notice period'} staff. TA Final includes claims awaiting HO, not those awaiting the manager. Additions: ${rs(s.add)}.</p>
@@ -1955,7 +1958,7 @@ function summaryExcel(){
     return m[3] ? n/100 : n;
   };
   aoa.push([clean(rep.querySelector('h2'))], ['Monthly TA Summary'], ['Month', mLabel(MONTH)]);
-  rep.querySelectorAll('.rhead div p b').forEach((b,i) => { if(i) aoa.push([['Designation group','Department','Team','Notice period staff'][i-1], clean(b)]); });
+  rep.querySelectorAll('.rhead div p b').forEach((b,i) => { if(i) aoa.push([['Designation group','Department','Team','Status','Notice period staff'][i-1], clean(b)]); });
   aoa.push([]);
   rep.querySelectorAll('.rk div').forEach(d => { const row = [clean(d.querySelector('span'))]; row.push(cell(clean(d.querySelector('b')),1), clean(d.querySelector('small'))); aoa.push(row); });
   rep.querySelectorAll('h4').forEach(h => {
@@ -2095,6 +2098,7 @@ document.addEventListener('change', e => {
   const {am, vw} = e.target.dataset;
   if(am !== undefined){ SEL.off = e.target.checked ? SEL.off.filter(m => m !== am) : [...SEL.off, am]; saveSel(); render(); return; }
   if(vw !== undefined){ SEL.vw = e.target.checked ? [...SEL.vw, vw] : SEL.vw.filter(x => x !== vw); saveSel(); render(); return; }
+  if(e.target.dataset.sreg !== undefined){ SEL.sreg = e.target.checked; saveSel(); render(); return; }
   if(e.target.dataset.bres !== undefined){ SEL.bres = e.target.checked; saveSel(); render(); return; }
   if(notice !== undefined){ SEL.notice = e.target.checked; saveSel(); render(); return; }
   if(ms !== undefined){
